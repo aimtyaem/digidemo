@@ -1,0 +1,2250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DemocracyCave Studio — Interactive Civic Mockup App</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #fafbfd; }
+  p, h1, h2, h3, h4, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .wf {
+    --sl-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+    --hf-font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --hf-font-heading: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --hf-font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --hf-font-num: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Light scheme tokens */
+    --hf-primary: #5a5ce3;
+    --hf-on-primary: #ffffff;
+    --hf-primary-soft: #eff1ff;
+    --hf-on-primary-soft: #4540c5;
+    --hf-secondary: #2d3137;
+    --hf-on-secondary: #ffffff;
+    --hf-secondary-soft: #eef1f5;
+    --hf-on-secondary-soft: #383c42;
+    --hf-tertiary: #c2773b;
+    --hf-on-tertiary: #ffffff;
+    --hf-tertiary-soft: #ffede0;
+    --hf-on-tertiary-soft: #7d4410;
+    --hf-bg: #fafbfd;
+    --hf-surface: #ffffff;
+    --hf-surface-2: #f4f5f8;
+    --hf-surface-3: #e9ebef;
+    --hf-ink: #1e2229;
+    --hf-ink-2: #62666d;
+    --hf-ink-3: #909399;
+    --hf-line: #dee1e6;
+    --hf-line-2: #eceef1;
+    --hf-inverse: #22262d;
+    --hf-on-inverse: #ffffff;
+    --hf-on-inverse-2: #adb1b7;
+    --hf-success: #217b44;
+    --hf-success-soft: #def5e3;
+    --hf-warning: #ab6c00;
+    --hf-warning-soft: #ffebcb;
+    --hf-danger: #be423f;
+    --hf-danger-soft: #ffe8e5;
+    --hf-art-1: #dde1f7;
+    --hf-art-2: #f3ded0;
+    --hf-art-3: #e0e3e8;
+    --hf-art-4: #ebddf0;
+    --hf-art-ink: #80848b;
+    --hf-primary-a08: rgba(90, 92, 227, 0.08);
+    --hf-primary-a16: rgba(90, 92, 227, 0.16);
+    --hf-ink-a06: rgba(30, 34, 41, 0.06);
+    --hf-ink-a10: rgba(30, 34, 41, 0.1);
+    --hf-shadow-ink: rgba(30, 34, 41, 0.08);
+
+    font-family: var(--hf-font-body);
+    font-size: 13.5px;
+    line-height: 1.45;
+    letter-spacing: -0.003em;
+    font-feature-settings: 'cv11', 'ss03';
+    -webkit-font-smoothing: antialiased;
+    color: var(--hf-ink);
+    background: var(--hf-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .wf[data-scheme="dark"] {
+    --hf-primary: #909cff;
+    --hf-on-primary: #161932;
+    --hf-primary-soft: #2e324e;
+    --hf-on-primary-soft: #cdd4ff;
+    --hf-secondary: #e0e3e8;
+    --hf-on-secondary: #191c20;
+    --hf-secondary-soft: #2a2c30;
+    --hf-on-secondary-soft: #dadde2;
+    --hf-tertiary: #e09964;
+    --hf-on-tertiary: #291607;
+    --hf-tertiary-soft: #452f20;
+    --hf-on-tertiary-soft: #f7ceb1;
+    --hf-bg: #131517;
+    --hf-surface: #1a1c1f;
+    --hf-surface-2: #222428;
+    --hf-surface-3: #2c2e33;
+    --hf-ink: #eff1f4;
+    --hf-ink-2: #a8abb0;
+    --hf-ink-3: #797c81;
+    --hf-line: #32353a;
+    --hf-line-2: #26282c;
+    --hf-inverse: #2d3153;
+    --hf-on-inverse: #f2f4f7;
+    --hf-on-inverse-2: #babfdb;
+    --hf-success: #77cc90;
+    --hf-success-soft: #24412c;
+    --hf-warning: #f5bb5c;
+    --hf-warning-soft: #4c371d;
+    --hf-danger: #fc827a;
+    --hf-danger-soft: #542c29;
+    --hf-art-1: #34374e;
+    --hf-art-2: #493424;
+    --hf-art-3: #32353a;
+    --hf-art-4: #423347;
+    --hf-art-ink: #8d9197;
+    --hf-primary-a08: rgba(144, 156, 255, 0.08);
+    --hf-primary-a16: rgba(144, 156, 255, 0.16);
+    --hf-ink-a06: rgba(239, 241, 244, 0.06);
+    --hf-ink-a10: rgba(239, 241, 244, 0.1);
+    --hf-shadow-ink: rgba(239, 241, 244, 0.08);
+    color-scheme: dark;
+  }
+
+  /* Icons */
+  .wf-ico {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    direction: ltr;
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    user-select: none;
+    color: currentColor;
+  }
+
+  /* Layout Shell */
+  .wf-split { display: flex; align-items: stretch; flex: 1; min-height: 100vh; }
+  .wf-pane { display: flex; flex-direction: column; min-width: 0; }
+  .wf-pane[data-pane="left"] { flex: 0 0 auto; border-inline-end: 1px solid var(--hf-line); background: var(--hf-bg); }
+  .wf-pane[data-pane="right"] { flex: 1 1 auto; background: var(--hf-bg); }
+
+  /* Sidebar */
+  .sl-sidebar {
+    width: 236px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 10px 10px;
+    background: var(--hf-bg);
+    transition: width 0.18s ease;
+  }
+  .sl-sidebar.is-collapsed { width: 62px; padding: 12px 8px 10px; align-items: center; }
+  .sl-sidebar.is-collapsed .hide-collapsed { display: none !important; }
+  .sl-sidebar.is-collapsed .sl-side-item { justify-content: center; padding: 0; width: 38px; height: 34px; }
+  .sl-sidebar.is-collapsed .sl-side-brand { justify-content: center; padding: 2px 0; }
+  .sl-sidebar.is-collapsed .sl-side-account { justify-content: center; padding: 10px 0 4px; }
+
+  .sl-side-top { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .sl-side-brand { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 6px; min-width: 0; }
+  .sl-mark {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--hf-ink); color: var(--hf-bg);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 11px; flex: none;
+  }
+  .sl-side-brand-name { flex: 1; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--hf-ink); }
+  .sl-side-search {
+    display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 7px 0 9px;
+    border-radius: 6px; background: var(--hf-surface-2); box-shadow: inset 0 0 0 1px var(--hf-line-2);
+    color: var(--hf-ink-3); font-size: 12.5px; cursor: pointer; border: 0; width: 100%; text-align: start;
+  }
+  .sl-side-search:hover { box-shadow: inset 0 0 0 1px var(--hf-line); color: var(--hf-ink-2); }
+  .sl-side-groups { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .sl-side-group { display: flex; flex-direction: column; gap: 2px; }
+  .sl-side-caption {
+    padding: 4px 8px 4px; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--hf-ink-3);
+  }
+  .sl-side-item {
+    display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 9px;
+    border-radius: 5px; color: var(--hf-ink-2); font-weight: 500; font-size: 13px;
+    border: 0; background: transparent; cursor: pointer; width: 100%; text-align: start;
+    transition: background 0.12s, color 0.12s;
+  }
+  .sl-side-item:hover { background: var(--hf-ink-a06); color: var(--hf-ink); }
+  .sl-side-item .wf-ico { color: var(--hf-ink-3); flex: none; font-size: 16px; }
+  .sl-side-item--on {
+    background: var(--hf-surface); color: var(--hf-ink); font-weight: 600;
+    box-shadow: 0 1px 1px var(--hf-ink-a06), 0 0 0 1px var(--hf-line);
+  }
+  .sl-side-item--on .wf-ico { color: var(--hf-primary); }
+  .sl-side-count {
+    font: 500 10.5px/1 var(--sl-mono); color: var(--hf-ink-3);
+    background: var(--hf-surface-2); padding: 2px 6px; border-radius: 4px;
+  }
+
+  .sl-side-account {
+    display: flex; align-items: center; gap: 8px; margin-top: auto;
+    padding: 10px 6px 2px; border-top: 1px solid var(--hf-line); cursor: pointer;
+    border-inline: 0; border-bottom: 0; background: transparent; width: 100%; text-align: start;
+  }
+  .sl-side-acct-name { font-size: 12.5px; font-weight: 600; color: var(--hf-ink); }
+  .sl-side-acct-sub { font-size: 11px; color: var(--hf-ink-3); }
+
+  /* Common utilities */
+  .hf-grow { flex: 1 1 auto; min-width: 0; }
+  .hf-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .sl-num, .sl-mono { font-family: var(--sl-mono); font-variant-numeric: tabular-nums; }
+  .sl-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--hf-ink-3); }
+  .sl-kbd { display: inline-flex; gap: 2px; flex: none; }
+  .sl-kbd kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 17px; height: 17px; padding: 0 4px; border-radius: 4px;
+    border: 1px solid var(--hf-line); box-shadow: inset 0 -1px 0 var(--hf-line);
+    background: var(--hf-surface); color: var(--hf-ink-3);
+    font: 500 10px/1 var(--sl-mono);
+  }
+
+  /* Header / Appbar */
+  .sl-appbar {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 20px; background: var(--hf-bg);
+    border-bottom: 1px solid var(--hf-line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .sl-bar-row { display: flex; align-items: center; gap: 10px; min-height: 34px; flex-wrap: wrap; }
+  .sl-large-title { font-size: 22px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--hf-ink); }
+  .sl-bar-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--hf-ink); }
+  .sl-bar-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+
+  /* Sub-navigation tabs */
+  .sl-tabs {
+    display: flex; gap: 18px; padding: 0 20px;
+    border-bottom: 1px solid var(--hf-line); background: var(--hf-surface);
+    overflow-x: auto; scrollbar-width: none;
+    position: sticky; top: 58px; z-index: 9;
+  }
+  .sl-tabs::-webkit-scrollbar { display: none; }
+  .hf-tabs-item {
+    padding: 10px 0 9px; font-weight: 500; font-size: 13px; color: var(--hf-ink-3);
+    display: inline-flex; gap: 6px; align-items: center;
+    border: 0; border-bottom: 2px solid transparent; background: transparent;
+    cursor: pointer; white-space: nowrap;
+  }
+  .hf-tabs-item:hover { color: var(--hf-ink); }
+  .hf-tabs-item--on { color: var(--hf-ink); font-weight: 600; border-color: var(--hf-primary); }
+  .sl-tab-count {
+    padding: 1px 5px; border-radius: 4px; font: 500 10.5px/1.3 var(--sl-mono);
+    background: var(--hf-surface-2); color: var(--hf-ink-3); box-shadow: inset 0 0 0 1px var(--hf-line-2);
+  }
+
+  /* Buttons & Icon Buttons */
+  .hf-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid transparent; border-radius: 6px; font-weight: 500;
+    white-space: nowrap; line-height: 1; cursor: pointer; transition: all 0.12s;
+  }
+  .hf-btn:active { transform: translateY(0.5px); }
+  .hf-btn--sm { height: 26px; padding: 0 9px; font-size: 12.5px; }
+  .hf-btn--md { height: 32px; padding: 0 12px; font-size: 13px; }
+  .hf-btn--lg { height: 36px; padding: 0 15px; font-size: 13.5px; }
+  .hf-btn--primary {
+    background: var(--hf-primary); color: var(--hf-on-primary);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 1px 2px rgba(0,0,0,0.12);
+  }
+  .hf-btn--primary:hover { filter: brightness(1.06); }
+  .hf-btn--secondary {
+    background: var(--hf-surface); color: var(--hf-ink); border-color: var(--hf-line);
+    box-shadow: 0 1px 1px var(--hf-ink-a06);
+  }
+  .hf-btn--secondary:hover { background: var(--hf-surface-2); }
+  .hf-btn--soft {
+    background: var(--hf-primary-a08); color: var(--hf-primary); border-color: var(--hf-primary-a16);
+  }
+  .hf-btn--ghost { background: transparent; color: var(--hf-ink-2); }
+  .hf-btn--ghost:hover { background: var(--hf-ink-a06); color: var(--hf-ink); }
+
+  .hf-icon-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px; color: var(--hf-ink-2);
+    background: transparent; border: 1px solid transparent; cursor: pointer; flex: none;
+  }
+  .hf-icon-btn:hover { background: var(--hf-ink-a06); color: var(--hf-ink); }
+  .hf-icon-btn--outline {
+    background: var(--hf-surface); border-color: var(--hf-line);
+    box-shadow: 0 1px 1px var(--hf-ink-a06);
+  }
+  .hf-count {
+    position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px;
+    border-radius: 4px; background: var(--hf-danger); color: #fff;
+    font: 600 9.5px/1 var(--sl-mono); display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--hf-surface);
+  }
+
+  /* Content Sections */
+  .main-scroll { flex: 1; padding: 12px 20px 36px; display: flex; flex-direction: column; gap: 16px; max-width: 1120px; width: 100%; }
+  .hf-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 8px; }
+  .hf-h3 { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--hf-ink-2); }
+
+  /* Search & Filter Chips */
+  .sl-searchrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sl-search-group { flex: 1 1 240px; min-width: 0; display: flex; }
+  .hf-search-pill {
+    display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+    border-radius: 6px; background: var(--hf-surface); border: 1px solid var(--hf-line);
+    color: var(--hf-ink-2); box-shadow: 0 1px 1px var(--hf-ink-a06); flex: 1; min-width: 0;
+  }
+  .hf-search-pill:focus-within { border-color: var(--hf-primary); box-shadow: 0 0 0 3px var(--hf-primary-a16); }
+  .hf-search-input {
+    border: 0; outline: 0; background: transparent; flex: 1; min-width: 0;
+    font-size: 13px; color: var(--hf-ink);
+  }
+  .hf-search-input::placeholder { color: var(--hf-ink-3); }
+  .sl-search-group--scoped > .hf-select-chip {
+    height: 34px; border-radius: 6px 0 0 6px; border: 1px solid var(--hf-line); border-inline-end: 0;
+    background: var(--hf-surface-2); color: var(--hf-ink); padding: 0 10px;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .sl-search-group--scoped > .hf-search-pill { border-radius: 0 6px 6px 0; }
+
+  .sl-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .hf-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+    border-radius: 5px; border: 1px solid var(--hf-line); background: var(--hf-surface);
+    color: var(--hf-ink-2); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    box-shadow: 0 1px 1px var(--hf-ink-a06);
+  }
+  .hf-chip:hover { border-color: var(--hf-ink-3); color: var(--hf-ink); }
+  .hf-chip--on {
+    background: var(--hf-primary-a08); color: var(--hf-primary);
+    border-color: color-mix(in oklab, var(--hf-primary) 42%, transparent);
+    font-weight: 600; box-shadow: none;
+  }
+
+  /* Lists & Rows */
+  .sl-list--cards { display: flex; flex-direction: column; gap: 6px; }
+  .sl-list--panel {
+    background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px; overflow: hidden;
+  }
+  .sl-list--panel > * + * { border-top: 1px solid var(--hf-line-2); }
+  .sl-row {
+    display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 9px 12px;
+    background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px;
+    transition: border-color 0.12s, background 0.12s; cursor: pointer;
+  }
+  .sl-row:focus-visible { outline: 2px solid var(--hf-primary); outline-offset: 1px; }
+  .sl-list--panel .sl-row { border: 0; border-radius: 0; cursor: default; }
+  .sl-list--panel .sl-row[data-action] { cursor: pointer; }
+  .sl-list--cards .sl-row:hover { border-color: var(--hf-primary); background: color-mix(in oklab, var(--hf-primary) 2%, var(--hf-surface)); }
+  .sl-row-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.75fr); column-gap: 16px; align-items: center; }
+  @media (max-width: 820px) {
+    .sl-row-text { grid-template-columns: 1fr; row-gap: 2px; }
+  }
+  .sl-row-title { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--hf-ink); min-width: 0; flex-wrap: wrap; }
+  .sl-row-sub { font-size: 12.5px; color: var(--hf-ink-2); }
+  .sl-row-meta { font: 400 11px/1.35 var(--sl-mono); color: var(--hf-ink-3); }
+  .sl-lead-dot { width: 12px; display: inline-flex; justify-content: center; flex: none; }
+  .sl-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--hf-ink-3); flex: none; }
+  .sl-dot--success { background: var(--hf-success); }
+  .sl-dot--warning { background: var(--hf-warning); }
+  .sl-dot--neutral { background: var(--hf-ink-3); }
+  .sl-dot--ring.sl-dot--success { box-shadow: 0 0 0 3px var(--hf-success-soft); }
+  .sl-dot--ring.sl-dot--neutral { box-shadow: 0 0 0 3px var(--hf-surface-3); }
+
+  .wf-badge {
+    padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    background: var(--hf-surface-2); color: var(--hf-ink-2);
+  }
+  .hf-pill {
+    display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px;
+    border-radius: 4px; font-size: 11px; font-weight: 500; white-space: nowrap; flex: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 20%, transparent);
+  }
+  .hf-pill--neutral { background: var(--hf-surface-2); color: var(--hf-ink-2); box-shadow: inset 0 0 0 1px var(--hf-line); }
+  .hf-pill--success { background: var(--hf-success-soft); color: var(--hf-success); }
+  .hf-pill--warning { background: var(--hf-warning-soft); color: var(--hf-warning); }
+  .hf-pill--primary { background: var(--hf-primary-soft); color: var(--hf-on-primary-soft); }
+  .hf-pill .hf-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .wf-list-note { display: flex; align-items: center; gap: 6px; padding: 8px 4px 2px; font-size: 11.5px; color: var(--hf-ink-3); }
+
+  /* Kanban Board */
+  .sl-board { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+  @media (max-width: 780px) { .sl-board { grid-template-columns: 1fr; } }
+  .sl-lane {
+    display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 6px;
+    background: var(--hf-surface-2); box-shadow: inset 0 0 0 1px var(--hf-line-2);
+    min-height: 240px; transition: box-shadow 0.12s, background 0.12s;
+  }
+  .sl-lane.is-drag-over {
+    box-shadow: inset 0 0 0 1.5px var(--hf-primary);
+    background: var(--hf-primary-a08);
+  }
+  .sl-lane-head { display: flex; align-items: center; gap: 7px; min-height: 26px; padding: 0 4px; }
+  .sl-lane-name { font-size: 12.5px; font-weight: 600; color: var(--hf-ink); }
+  .sl-lane-n { font: 500 11px/1 var(--sl-mono); color: var(--hf-ink-3); }
+  .sl-lane-add {
+    margin-inline-start: auto; color: var(--hf-ink-3); background: transparent; border: 0;
+    cursor: pointer; border-radius: 4px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .sl-lane-add:hover { background: var(--hf-surface); color: var(--hf-ink); }
+  .sl-kcard {
+    display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 5px;
+    border: 1px solid var(--hf-line); background: var(--hf-surface);
+    box-shadow: 0 1px 1px var(--hf-ink-a06); cursor: grab; transition: border-color 0.12s, transform 0.12s;
+  }
+  .sl-kcard:hover { border-color: var(--hf-primary); }
+  .sl-kcard:focus-visible { outline: 2px solid var(--hf-primary); outline-offset: 1px; }
+  .sl-kcard.is-dragging { opacity: 0.45; }
+  .sl-kcard-title { font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--hf-ink); }
+  .sl-kcard-sub { font-size: 11.5px; color: var(--hf-ink-3); line-height: 1.35; }
+  .sl-kcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+  .hf-avatar-init {
+    width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; flex: none;
+  }
+  .hf-tone-primary { background: var(--hf-primary-soft); color: var(--hf-on-primary-soft); }
+  .hf-tone-secondary { background: var(--hf-secondary-soft); color: var(--hf-on-secondary-soft); }
+  .hf-tone-tertiary { background: var(--hf-tertiary-soft); color: var(--hf-on-tertiary-soft); }
+  .hf-tone-neutral { background: var(--hf-surface-3); color: var(--hf-ink-2); }
+
+  /* Property List */
+  .sl-props--rows { background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px; overflow: hidden; }
+  .sl-prop { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 12px; }
+  .sl-prop + .sl-prop { border-top: 1px solid var(--hf-line-2); }
+  .sl-prop-label { font-size: 12.5px; color: var(--hf-ink-3); }
+  .sl-prop-value { font-size: 13px; font-weight: 500; color: var(--hf-ink); text-align: end; }
+
+  /* Forms */
+  .sl-form {
+    background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px;
+    padding: 16px 16px 0; display: flex; flex-direction: column; gap: 16px;
+  }
+  .sl-form-head { margin: 0 -16px; padding: 0 16px 12px; border-bottom: 1px solid var(--hf-line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .sl-form-title { font-size: 14px; font-weight: 600; color: var(--hf-ink); }
+  .sl-form-fields { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; }
+  .hf-field-wrap { display: grid; grid-template-columns: minmax(160px, 32%) minmax(0, 1fr); column-gap: 20px; row-gap: 5px; align-items: start; }
+  @media (max-width: 640px) { .hf-field-wrap { grid-template-columns: 1fr; } }
+  .hf-label { font-size: 12.5px; font-weight: 500; color: var(--hf-ink-2); padding-top: 7px; }
+  .hf-req { color: var(--hf-danger); margin-inline-start: 3px; }
+  .hf-field {
+    display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px;
+    border-radius: 6px; background: var(--hf-surface); border: 1px solid var(--hf-line);
+    box-shadow: 0 1px 1px var(--hf-ink-a06);
+  }
+  .hf-field:focus-within { border-color: var(--hf-primary); box-shadow: 0 0 0 3px var(--hf-primary-a16); }
+  .hf-field--area { min-height: 84px; padding: 8px 10px; align-items: flex-start; }
+  .hf-input, .hf-select, .hf-textarea {
+    border: 0; outline: 0; background: transparent; width: 100%; font-size: 13px; color: var(--hf-ink);
+  }
+  .hf-textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+  .hf-affix { font-family: var(--sl-mono); font-size: 12px; color: var(--hf-ink-3); flex: none; }
+  .hf-help { grid-column: 2; font-size: 11.5px; color: var(--hf-ink-3); }
+  @media (max-width: 640px) { .hf-help { grid-column: 1; } }
+
+  .hf-check-field { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 4px 0; }
+  .hf-check {
+    width: 17px; height: 17px; border-radius: 4px; border: 1px solid var(--hf-line);
+    background: var(--hf-surface); display: inline-flex; align-items: center; justify-content: center;
+    flex: none; margin-top: 2px; color: var(--hf-on-primary); box-shadow: 0 1px 1px var(--hf-ink-a06);
+  }
+  .hf-check--on { background: var(--hf-primary); border-color: var(--hf-primary); }
+  .hf-check-body { display: flex; flex-direction: column; gap: 2px; }
+  .hf-check-body .hf-label { padding-top: 0; color: var(--hf-ink); font-weight: 500; }
+  .hf-check-body .hf-help { grid-column: auto; }
+
+  .sl-actionbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 0; }
+
+  /* Sliders */
+  .sl-slider-box {
+    background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sl-slider-row { display: flex; flex-direction: column; gap: 6px; }
+  .sl-slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .sl-slider-val {
+    font: 500 12px/1 var(--sl-mono); padding: 3px 6px; border-radius: 4px;
+    background: var(--hf-surface-2); border: 1px solid var(--hf-line);
+  }
+  input[type="range"].sl-range {
+    width: 100%; accent-color: var(--hf-primary); cursor: pointer; margin: 0;
+  }
+
+  /* Inspector & Detail Header */
+  .sl-detail { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 6px; }
+  .sl-detail-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sl-detail-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--hf-ink); }
+  .sl-detail-meta { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--hf-ink-2); margin-top: 2px; }
+  .sl-detail-actions { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+
+  /* Voice Pins / Comments */
+  .sl-comments {
+    background: var(--hf-surface); border: 1px solid var(--hf-line); border-radius: 6px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sl-comment { display: flex; gap: 10px; align-items: flex-start; }
+  .sl-comment--reply { margin-inline-start: 40px; padding-inline-start: 12px; border-inline-start: 2px solid var(--hf-line-2); }
+  .sl-comment-avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: var(--hf-surface-2); border: 1px solid var(--hf-line);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--hf-ink-2); flex: none;
+  }
+  .sl-comment-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .sl-comment-meta { display: flex; align-items: center; gap: 8px; }
+  .sl-comment-author { font-size: 12.5px; font-weight: 600; color: var(--hf-ink); }
+  .sl-comment-time { font: 400 11px/1 var(--sl-mono); color: var(--hf-ink-3); }
+  .sl-comment-text { font-size: 13px; color: var(--hf-ink); line-height: 1.45; }
+  .sl-comment-actions { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--hf-ink-3); margin-top: 2px; }
+  .sl-comment-btn {
+    border: 0; background: transparent; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    color: var(--hf-ink-3); font-size: 11.5px; font-weight: 500;
+  }
+  .sl-comment-btn:hover, .sl-comment-btn.is-liked { color: var(--hf-primary); }
+
+  /* Settings */
+  .sl-settings { display: flex; flex-direction: column; gap: 16px; }
+  .sl-set-row { min-height: 48px; }
+  .sl-list--panel .sl-set-row:hover { background: var(--hf-surface-2); }
+  .sl-set-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sl-set-title { font-size: 13.5px; font-weight: 500; color: var(--hf-ink); }
+  .sl-set-desc { font-size: 12px; color: var(--hf-ink-3); }
+  .sl-set-end { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--hf-ink-2); }
+  .hf-tile {
+    width: 28px; height: 28px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--hf-surface-2); color: var(--hf-ink-2); box-shadow: inset 0 0 0 1px var(--hf-line); flex: none;
+  }
+  .hf-switch {
+    width: 34px; height: 20px; border-radius: 10px; background: var(--hf-surface-3);
+    border: 0; position: relative; flex: none; cursor: pointer; transition: background 0.15s;
+    box-shadow: inset 0 0 0 1px var(--hf-ink-a06); padding: 0;
+  }
+  .hf-switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: left 0.15s;
+  }
+  .hf-switch--on { background: var(--hf-primary); }
+  .hf-switch--on::after { left: 16px; }
+
+  /* Modals & Drawers */
+  .sl-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.36); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .sl-modal {
+    width: 100%; max-width: 540px; background: var(--hf-surface); border: 1px solid var(--hf-line);
+    border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); overflow: hidden;
+    display: flex; flex-direction: column; max-height: 88vh;
+  }
+  .sl-modal-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+    border-bottom: 1px solid var(--hf-line); background: var(--hf-surface-2);
+  }
+  .sl-modal-title { font-size: 13.5px; font-weight: 600; color: var(--hf-ink); display: flex; align-items: center; gap: 8px; }
+  .sl-modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sl-modal-foot {
+    padding: 10px 16px; border-top: 1px solid var(--hf-line); background: var(--hf-surface-2);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  /* Toast */
+  .sl-toast-wrap {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 80; pointer-events: none;
+  }
+  .sl-toast {
+    pointer-events: auto; display: flex; align-items: center; gap: 10px;
+    min-height: 38px; padding: 6px 12px; border-radius: 6px;
+    background: var(--hf-inverse); color: var(--hf-on-inverse);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.24), inset 0 0 0 1px rgba(255,255,255,0.08);
+    font-size: 12.5px;
+  }
+  .sl-toast-ico { color: var(--hf-success); font-size: 16px; }
+  .sl-toast-undo {
+    border: 1px solid rgba(255,255,255,0.25); background: transparent; color: inherit;
+    border-radius: 4px; padding: 2px 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Segmented Control */
+  .hf-segmented {
+    display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px;
+    background: var(--hf-surface-2); box-shadow: inset 0 0 0 1px var(--hf-line-2);
+  }
+  .hf-segment {
+    height: 26px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 500;
+    border: 0; background: transparent; color: var(--hf-ink-2); cursor: pointer;
+  }
+  .hf-segment--on {
+    background: var(--hf-surface); color: var(--hf-ink); font-weight: 600;
+    box-shadow: 0 1px 2px var(--hf-shadow-ink), 0 0 0 1px var(--hf-line);
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .wf-split { flex-direction: column; }
+    .wf-pane[data-pane="left"] { border-inline-end: 0; border-bottom: 1px solid var(--hf-line); }
+    .sl-sidebar { width: 100%; height: auto; flex-direction: row; align-items: center; overflow-x: auto; padding: 8px 12px; gap: 8px; }
+    .sl-side-top { flex-direction: row; align-items: center; width: auto; }
+    .sl-side-search, .sl-side-account, .sl-side-caption { display: none; }
+    .sl-side-groups { flex-direction: row; width: auto; }
+    .sl-side-group { flex-direction: row; }
+    .sl-tabs { top: auto; position: static; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="wf" data-ds="slate" data-scheme="light" dir="ltr"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Application State ---
+  const state = {
+    screen: 'studio',
+    scheme: 'light',
+    rtl: false,
+    sidebarCollapsed: false,
+    activeProjectId: 'm0',
+    studioSearch: '',
+    studioChip: 'All posts',
+    studioLangFilter: 'All',
+    showStudioFilters: false,
+    canvasScope: 'Digital Democracy',
+    canvasSearch: '',
+    modal: null,
+    modalPayload: null,
+    toast: null,
+    previewStep: 0,
+    previewIdentityVerified: true,
+    bookmarked: false,
+    newVoicePin: '',
+
+    blogPosts: [
+      { id: 'p0', title: 'E-voting readiness: can you vote from home?', lang: 'English', secondaryLang: 'Arabic', sub: 'Examines remote cryptographic ballot verification and voter trust thresholds', meta: 'Dec 16, 2026 · AIMTY · 14 paragraphs', status: 'Ready', slug: '2024/12/blog-post.html', ring: true },
+      { id: 'p1', title: 'National dialogue funding allocation model', lang: 'Arabic', sub: 'Public expenditure priorities across health, education, and civil infrastructure', meta: 'Dec 12, 2026 · AIMTY · 9 paragraphs', status: 'Ready', slug: '2024/12/national-dialogue.html' },
+      { id: 'p2', title: '2030 leadership pipeline and youth quotas', lang: 'English', sub: 'Eligibility frameworks and contestability rules for municipal councils', meta: 'Dec 08, 2026 · AIMTY · 11 paragraphs', status: 'Ready', slug: '2024/12/leadership-pipeline.html' },
+      { id: 'p3', title: "Women's gathering democracy and agenda-setting", lang: 'Arabic', sub: 'Participatory thematic voting methods from community assemblies', meta: 'Dec 02, 2026 · AIMTY · 8 paragraphs', status: 'Ready', slug: '2024/12/womens-assembly.html' },
+      { id: 'p4', title: 'Cybersecurity oversight in municipal elections', lang: 'English', sub: 'Balancing cryptographic verification with ballot secrecy and public audit', meta: 'Nov 28, 2026 · AIMTY · 12 paragraphs', status: 'Ready', slug: '2024/11/cybersecurity-oversight.html' }
+    ],
+
+    mockups: [
+      { id: 'm0', title: 'E-voting readiness mockup', badge: 'Testing', badgeTone: 'neutral', sub: 'Process explainer · 4 decision branches', meta: 'Active · AIMTY · WCAG 2.2 AA', status: 'Playable', statusTone: 'neutral', ring: true, audience: 'First-time voter', mode: 'Facilitated workshop', fidelity: 'Playable prototype', sourceSlug: '2024/12/blog-post.html', sourceAnchor: 'Paragraph 14', confidence: '98.4%' },
+      { id: 'm1', title: 'National dialogue budget simulator', badge: 'Draft', badgeTone: 'warning', sub: 'Policy simulator · 100 allocation points', meta: 'Updated yesterday · AIMTY', status: 'Editing', statusTone: 'neutral', audience: 'Municipal councilor', mode: 'Self-guided public survey', fidelity: 'Interactive wireframe', sourceSlug: '2024/12/national-dialogue.html', sourceAnchor: 'Paragraph 6', confidence: '96.1%' },
+      { id: 'm2', title: '2030 leadership pipeline journey', badge: 'Live', badgeTone: 'success', sub: 'Participation journey · 3 role lenses', meta: 'Published · Blogger API v3', status: 'Published', statusTone: 'neutral', audience: 'Youth delegate', mode: 'Async community review', fidelity: 'Production embed', sourceSlug: '2024/12/leadership-pipeline.html', sourceAnchor: 'Paragraph 9', confidence: '99.0%' },
+      { id: 'm3', title: 'Kinus women assembly agenda board', badge: 'Needs review', badgeTone: 'warning', sub: 'Deliberation board · Dissent tracking active', meta: 'Pending validator review', status: 'Review', statusTone: 'warning', audience: 'Community organizer', mode: 'Facilitated workshop', fidelity: 'Playable prototype', sourceSlug: '2024/12/womens-assembly.html', sourceAnchor: 'Paragraph 5', confidence: '95.2%' }
+    ],
+
+    briefDraft: {
+      title: 'E-voting readiness: can you vote from home?',
+      audience: 'First-time voter',
+      mode: 'Facilitated workshop',
+      fidelity: 'Playable prototype',
+      sourceSlug: '2024/12/blog-post.html'
+    },
+
+    kanbanCards: [
+      { id: 'c0', col: 'Design', title: 'Welcome Frame', tag: 'UI Frame', assignee: 'A', tone: 'primary', scope: 'Digital Democracy', anchor: 'Paragraph 1' },
+      { id: 'c1', col: 'Design', title: 'Voter ID Check', tag: 'Decision Node', assignee: 'L', tone: 'secondary', scope: 'Digital Democracy', anchor: 'Paragraph 4' },
+      { id: 'c2', col: 'Prototype', title: 'Security Slider', tag: 'Trade-Off', assignee: 'T', tone: 'secondary', scope: 'Digital Democracy', anchor: 'Paragraph 9' },
+      { id: 'c3', col: 'Prototype', title: 'Minority Report', tag: 'Civic Rule', assignee: 'A', tone: 'tertiary', scope: 'Digital Democracy', anchor: 'Paragraph 14' },
+      { id: 'c4', col: 'Validate', title: 'RTL Mirror Check', tag: 'Accessibility', assignee: 'Z', tone: 'tertiary', scope: 'Digital Democracy', anchor: 'WCAG 2.2' },
+      { id: 'c5', col: 'Validate', title: 'WCAG 2.2 AA Audit', tag: 'Compliance', assignee: 'T', tone: 'neutral', scope: 'Digital Democracy', anchor: 'Audit #12' }
+    ],
+
+    logic: {
+      roleLens: 'First-time voter',
+      branchNode: 'If identity verified, go to ballot',
+      budgetPoints: 100,
+      securityPts: 45,
+      accessibilityPts: 35,
+      privacyPts: 20,
+      consequenceText: 'High security allocation triggers strict audit logging',
+      mandatoryMinority: false
+    },
+
+    voicePins: [
+      { id: 'vp0', author: 'Fatima Al-Hassan', initials: 'FA', time: '2h', text: 'What happens if the biometric check fails at the final ballot submission step?', likes: 14, liked: false, isReply: false },
+      { id: 'vp1', author: 'Tariq Mansour', initials: 'TM', time: '1h', text: 'The exception path must be clearly visible for elderly voters without smartphones.', likes: 8, liked: false, isReply: true }
+    ],
+
+    settings: {
+      bloggerConnected: true,
+      authorIdentity: 'AIMTY',
+      rtlDefault: false,
+      accessibilityEnforced: true,
+      offlineSync: false,
+      consensusTransparency: true
+    },
+
+    notifications: [
+      { id: 'n0', title: 'Yjs WebSocket Synced', desc: '4 collaborators connected on E-voting readiness mockup', time: '3m ago', unread: true },
+      { id: 'n1', title: 'Validator Review Requested', desc: 'Kinus women assembly agenda board awaiting WCAG check', time: '1h ago', unread: true },
+      { id: 'n2', title: 'Blogger API v3 Connected', desc: 'OAuth token refreshed for Digital Democracy feed', time: '4h ago', unread: false }
+    ]
+  };
+
+  let toastTimer = null;
+  function showToast(message, undoFn = null) {
+    state.toast = { message, undoFn };
+    render();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      state.toast = null;
+      render();
+    }, 3600);
+  }
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getActiveProject() {
+    return state.mockups.find(m => m.id === state.activeProjectId) || state.mockups[0];
+  }
+
+  function badgeToneClass(tone) {
+    if (tone === 'success') return 'hf-pill--success';
+    if (tone === 'warning') return 'hf-pill--warning';
+    if (tone === 'primary') return 'hf-pill--primary';
+    return 'hf-pill--neutral';
+  }
+
+  const SUB_TABS = [
+    { id: 'studio', label: 'Studio Feed', icon: 'home' },
+    { id: 'brief', label: 'Mockup Brief', icon: 'description' },
+    { id: 'canvas', label: 'Canvas', icon: 'layers' },
+    { id: 'logic', label: 'Logic & Role Editor', icon: 'account_tree' },
+    { id: 'inspector', label: 'Source & Insight Inspector', icon: 'troubleshoot' },
+    { id: 'settings', label: 'Settings', icon: 'settings' }
+  ];
+
+  // --- Sidebar ---
+  function renderSidebar() {
+    const collapsedClass = state.sidebarCollapsed ? 'is-collapsed' : '';
+    return `
+      <div class="wf-pane" data-pane="left">
+        <aside class="sl-sidebar ${collapsedClass}">
+          <div class="sl-side-top">
+            <div class="sl-side-brand">
+              <span class="sl-mark">D</span>
+              <span class="sl-side-brand-name hf-ellipsis hide-collapsed">DemocracyCave Studio</span>
+              <button type="button" class="hf-icon-btn" data-action="toggle-sidebar" title="Toggle sidebar">
+                <span class="wf-ico" style="font-size:15px">dock_to_right</span>
+              </button>
+            </div>
+            <button type="button" class="sl-side-search hide-collapsed" data-action="open-modal" data-modal="cmd">
+              <span class="wf-ico" style="font-size:14px">search</span>
+              <span class="hf-grow">Search</span>
+              <span class="sl-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+            </button>
+          </div>
+
+          <div class="sl-side-groups">
+            <div class="sl-side-group">
+              <button type="button" class="sl-side-item ${state.screen === 'studio' ? 'sl-side-item--on' : ''}" data-nav="studio">
+                <span class="wf-ico">home</span>
+                <span class="hf-grow hf-ellipsis hide-collapsed">Studio</span>
+                <span class="sl-side-count hide-collapsed">${state.mockups.length}</span>
+              </button>
+              <button type="button" class="sl-side-item ${state.screen === 'canvas' ? 'sl-side-item--on' : ''}" data-nav="canvas">
+                <span class="wf-ico">layers</span>
+                <span class="hf-grow hf-ellipsis hide-collapsed">Canvas</span>
+                <span class="sl-side-count hide-collapsed">${state.kanbanCards.length}</span>
+              </button>
+              <button type="button" class="sl-side-item ${state.screen === 'settings' ? 'sl-side-item--on' : ''}" data-nav="settings">
+                <span class="wf-ico">settings</span>
+                <span class="hf-grow hf-ellipsis hide-collapsed">Settings</span>
+              </button>
+            </div>
+
+            <div class="sl-side-group hide-collapsed">
+              <div class="sl-side-caption">Workspace Editors</div>
+              <button type="button" class="sl-side-item ${state.screen === 'brief' ? 'sl-side-item--on' : ''}" data-nav="brief">
+                <span class="wf-ico">description</span>
+                <span class="hf-grow hf-ellipsis">Mockup Brief</span>
+              </button>
+              <button type="button" class="sl-side-item ${state.screen === 'logic' ? 'sl-side-item--on' : ''}" data-nav="logic">
+                <span class="wf-ico">account_tree</span>
+                <span class="hf-grow hf-ellipsis">Logic &amp; Role Editor</span>
+              </button>
+              <button type="button" class="sl-side-item ${state.screen === 'inspector' ? 'sl-side-item--on' : ''}" data-nav="inspector">
+                <span class="wf-ico">troubleshoot</span>
+                <span class="hf-grow hf-ellipsis">Source Inspector</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="sl-side-account" data-action="toggle-scheme" title="Click to toggle Light / Dark theme">
+            <span class="hf-avatar-init hf-tone-primary" style="width:26px;height:26px;font-size:10px">${esc(state.settings.authorIdentity.slice(0, 2))}</span>
+            <div class="hf-grow hide-collapsed" style="min-width:0">
+              <div class="sl-side-acct-name hf-ellipsis">${esc(state.settings.authorIdentity)}</div>
+              <div class="sl-side-acct-sub hf-ellipsis">${state.scheme === 'light' ? 'Light theme' : 'Dark theme'} · Signed in</div>
+            </div>
+            <span class="wf-ico hide-collapsed" style="font-size:14px;color:var(--hf-ink-3)">contrast</span>
+          </button>
+        </aside>
+      </div>
+    `;
+  }
+
+  // --- Header ---
+  function renderHeader(title, isLarge = true) {
+    const unreadCount = state.notifications.filter(n => n.unread).length;
+    return `
+      <header class="sl-appbar">
+        <div class="sl-bar-row">
+          <div class="hf-ellipsis">
+            <div class="${isLarge ? 'sl-large-title' : 'sl-bar-title'} hf-ellipsis">${title}</div>
+          </div>
+          <div class="sl-bar-actions">
+            <button type="button" class="hf-btn hf-btn--soft hf-btn--sm" data-action="open-modal" data-modal="preview">
+              <span class="wf-ico" style="font-size:14px">play_arrow</span>
+              <span>Test Prototype</span>
+            </button>
+            <button type="button" class="hf-icon-btn hf-icon-btn--outline" data-action="open-modal" data-modal="notif" title="Notifications">
+              <span class="wf-ico" style="font-size:16px">notifications</span>
+              ${unreadCount > 0 ? `<span class="hf-count">${unreadCount}</span>` : ''}
+            </button>
+            <button type="button" class="hf-icon-btn hf-icon-btn--outline" data-action="open-modal" data-modal="ai" title="AI Extract Civic Claims">
+              <span class="wf-ico" style="font-size:16px;color:var(--hf-primary)">auto_awesome</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <nav class="sl-tabs" aria-label="Screen navigation">
+        ${SUB_TABS.map(t => `
+          <button type="button" class="hf-tabs-item ${state.screen === t.id ? 'hf-tabs-item--on' : ''}" data-nav="${t.id}">
+            <span class="wf-ico" style="font-size:14px">${t.icon}</span>
+            <span>${esc(t.label)}</span>
+            ${t.id === 'inspector' ? `<span class="sl-tab-count">${state.voicePins.length}</span>` : ''}
+          </button>
+        `).join('')}
+      </nav>
+    `;
+  }
+
+  // --- Screen 1: Studio ---
+  function renderStudio() {
+    const q = state.studioSearch.trim().toLowerCase();
+    const filteredPosts = state.blogPosts.filter(p => {
+      const matchQ = !q || p.title.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q) || p.meta.toLowerCase().includes(q);
+      const matchLang = state.studioLangFilter === 'All' || p.lang === state.studioLangFilter || p.secondaryLang === state.studioLangFilter;
+      return matchQ && matchLang;
+    });
+
+    const filteredMockups = state.mockups.filter(m => {
+      const matchQ = !q || m.title.toLowerCase().includes(q) || m.sub.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q);
+      let matchChip = true;
+      if (state.studioChip === 'Drafts') matchChip = m.badge === 'Draft' || m.badge === 'Testing';
+      else if (state.studioChip === 'Live') matchChip = m.badge === 'Live';
+      else if (state.studioChip === 'Needs review') matchChip = m.badge === 'Needs review';
+      return matchQ && matchChip;
+    });
+
+    const chips = ['All posts', 'Drafts', 'Live', 'Needs review'];
+
+    return `
+      ${renderHeader('Studio', true)}
+      <main class="main-scroll">
+        <section class="sl-searchrow">
+          <div class="sl-search-group">
+            <div class="hf-search-pill">
+              <span class="wf-ico" style="font-size:15px">search</span>
+              <input id="studioSearchInput" class="hf-search-input" type="text" value="${esc(state.studioSearch)}" placeholder="Search posts, hashtags, or actors...">
+              <span class="sl-kbd"><kbd>/</kbd></span>
+            </div>
+          </div>
+          <button type="button" class="hf-btn ${state.showStudioFilters ? 'hf-btn--soft' : 'hf-btn--secondary'} hf-btn--md" data-action="toggle-studio-filters">
+            <span class="wf-ico" style="font-size:16px">filter_list</span>
+            <span>Filters</span>
+          </button>
+          <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-nav="brief">
+            <span class="wf-ico" style="font-size:16px">add</span>
+            <span>New Brief</span>
+          </button>
+        </section>
+
+        ${state.showStudioFilters ? `
+          <div class="sl-chips" style="padding:8px 10px;background:var(--hf-surface);border:1px solid var(--hf-line);border-radius:6px;">
+            <span class="sl-label" style="margin-inline-end:6px">Language:</span>
+            ${['All', 'English', 'Arabic'].map(lang => `
+              <button type="button" class="hf-chip ${state.studioLangFilter === lang ? 'hf-chip--on' : ''}" data-action="set-lang-filter" data-val="${lang}">
+                ${state.studioLangFilter === lang ? '<span class="wf-ico" style="font-size:13px">check</span>' : ''}
+                <span>${lang}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <section class="sl-chips">
+          ${chips.map(c => `
+            <button type="button" class="hf-chip ${state.studioChip === c ? 'hf-chip--on' : ''}" data-action="set-studio-chip" data-val="${esc(c)}">
+              ${state.studioChip === c ? '<span class="wf-ico" style="font-size:13px">check</span>' : ''}
+              <span>${esc(c)}</span>
+            </button>
+          `).join('')}
+        </section>
+
+        <section>
+          <div class="hf-sec-head">
+            <span class="hf-h3">From the Blog Feed</span>
+            <span class="sl-num" style="font-size:11px;color:var(--hf-ink-3)">${filteredPosts.length} shown</span>
+          </div>
+          <div class="sl-list--cards">
+            ${filteredPosts.map(p => `
+              <div class="sl-row" role="button" tabindex="0" data-action="create-brief-from-post" data-post-id="${p.id}" title="Click to generate a Mockup Brief from this post">
+                <span class="sl-lead-dot"><span class="sl-dot sl-dot--success ${p.ring ? 'sl-dot--ring' : ''}"></span></span>
+                <div class="sl-row-text">
+                  <div class="sl-row-title">
+                    <span class="hf-ellipsis">${esc(p.title)}</span>
+                    ${p.secondaryLang ? `<span class="wf-badge">${esc(p.secondaryLang)}</span>` : ''}
+                    <span class="wf-badge">${esc(p.lang)}</span>
+                  </div>
+                  <div class="sl-row-sub hf-ellipsis">${esc(p.sub)}</div>
+                  <div class="sl-row-meta hf-ellipsis">${esc(p.meta)}</div>
+                </div>
+                <span class="hf-pill hf-pill--success"><span class="hf-dot"></span><span>${esc(p.status)}</span></span>
+              </div>
+            `).join('') || `<div class="sl-row" style="justify-content:center;color:var(--hf-ink-3)">No blog posts match your search.</div>`}
+          </div>
+          <div class="wf-list-note">
+            <span class="wf-ico" style="font-size:14px">rss_feed</span>
+            <span>Showing ${filteredPosts.length} of 59 posts from Digital Democracy RSS feed · Click any post to draft a brief</span>
+          </div>
+        </section>
+
+        <section>
+          <div class="hf-sec-head">
+            <span class="hf-h3">Your Mockups</span>
+            <span class="sl-num" style="font-size:11px;color:var(--hf-ink-3)">${filteredMockups.length} active</span>
+          </div>
+          <div class="sl-list--cards">
+            ${filteredMockups.map(m => `
+              <div class="sl-row" role="button" tabindex="0" data-action="select-mockup" data-mockup-id="${m.id}" title="Click to open in Canvas & Editors">
+                <span class="sl-lead-dot"><span class="sl-dot ${m.statusTone === 'warning' ? 'sl-dot--warning' : 'sl-dot--neutral'} ${m.ring ? 'sl-dot--ring' : ''}"></span></span>
+                <div class="sl-row-text">
+                  <div class="sl-row-title">
+                    <span class="hf-ellipsis">${esc(m.title)}</span>
+                    <span class="hf-pill ${badgeToneClass(m.badgeTone)}">${esc(m.badge)}</span>
+                  </div>
+                  <div class="sl-row-sub hf-ellipsis">${esc(m.sub)}</div>
+                  <div class="sl-row-meta hf-ellipsis">${esc(m.meta)}</div>
+                </div>
+                <span class="hf-pill ${badgeToneClass(m.statusTone)}"><span class="hf-dot"></span><span>${esc(m.status)}</span></span>
+              </div>
+            `).join('') || `<div class="sl-row" style="justify-content:center;color:var(--hf-ink-3)">No mockups match your filter.</div>`}
+          </div>
+          <div class="wf-list-note">
+            <span class="wf-ico" style="font-size:14px">verified</span>
+            <span>100% quote-anchored civic blocks · Syncing via Yjs WebSockets</span>
+          </div>
+        </section>
+      </main>
+    `;
+  }
+
+  // --- Screen 2: Mockup Brief ---
+  function renderBrief() {
+    const b = state.briefDraft;
+    return `
+      ${renderHeader('Mockup Brief', false)}
+      <main class="main-scroll">
+        <div class="sl-form">
+          <div class="sl-form-head">
+            <span class="sl-form-title">Mockup Brief Parameters</span>
+            <span class="hf-pill hf-pill--primary"><span class="hf-dot"></span>Source Linked</span>
+          </div>
+          <div class="sl-form-fields">
+            <label class="hf-field-wrap">
+              <span class="hf-label">Title and Promise<span class="hf-req">*</span></span>
+              <span class="hf-field">
+                <input id="briefTitle" class="hf-input" type="text" value="${esc(b.title)}" placeholder="Enter civic mockup title...">
+              </span>
+              <span class="hf-help">Pulled from Digital Democracy post ${esc(b.sourceSlug)}</span>
+            </label>
+
+            <label class="hf-field-wrap">
+              <span class="hf-label">Primary Audience<span class="hf-req">*</span></span>
+              <span class="hf-field">
+                <select id="briefAudience" class="hf-select">
+                  ${['First-time voter', 'Municipal councilor', 'Youth delegate', 'Community organizer', 'Election auditor'].map(opt =>
+                    `<option value="${esc(opt)}" ${b.audience === opt ? 'selected' : ''}>${esc(opt)}</option>`
+                  ).join('')}
+                </select>
+              </span>
+              <span class="hf-help">Determines lens visibility and copy tone</span>
+            </label>
+
+            <label class="hf-field-wrap">
+              <span class="hf-label">Participation Mode</span>
+              <span class="hf-field">
+                <select id="briefMode" class="hf-select">
+                  ${['Facilitated workshop', 'Self-guided public survey', 'Async community review', 'Town hall live poll'].map(opt =>
+                    `<option value="${esc(opt)}" ${b.mode === opt ? 'selected' : ''}>${esc(opt)}</option>`
+                  ).join('')}
+                </select>
+              </span>
+              <span class="hf-help">Controls real-time Yjs WebSocket collaboration</span>
+            </label>
+
+            <label class="hf-field-wrap">
+              <span class="hf-label">Fidelity Level</span>
+              <span class="hf-field">
+                <select id="briefFidelity" class="hf-select">
+                  ${['Playable prototype', 'Interactive wireframe', 'Production embed'].map(opt =>
+                    `<option value="${esc(opt)}" ${b.fidelity === opt ? 'selected' : ''}>${esc(opt)}</option>`
+                  ).join('')}
+                </select>
+              </span>
+              <span class="hf-help">Seeded from source article extraction confidence</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sl-actionbar">
+          <button type="button" class="hf-btn hf-btn--secondary hf-btn--lg" data-nav="studio">Back to Studio</button>
+          <button type="button" class="hf-btn hf-btn--secondary hf-btn--lg" data-action="save-brief-draft">Save Draft</button>
+          <button type="button" class="hf-btn hf-btn--primary hf-btn--lg" data-action="open-canvas-from-brief">Open Canvas</button>
+        </div>
+      </main>
+    `;
+  }
+
+  // --- Screen 3: Canvas ---
+  function renderCanvas() {
+    const lanes = [
+      { id: 'Design', dot: 'sl-dot--neutral' },
+      { id: 'Prototype', dot: 'sl-dot--warning' },
+      { id: 'Validate', dot: 'sl-dot--success' }
+    ];
+    const q = state.canvasSearch.trim().toLowerCase();
+    const visibleCards = state.kanbanCards.filter(c => {
+      const matchScope = state.canvasScope === 'All Scopes' || c.scope === state.canvasScope;
+      const matchQ = !q || c.title.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q) || c.anchor.toLowerCase().includes(q);
+      return matchScope && matchQ;
+    });
+
+    return `
+      ${renderHeader('Canvas', true)}
+      <main class="main-scroll">
+        <section class="sl-searchrow">
+          <div class="sl-search-group sl-search-group--scoped">
+            <select id="canvasScopeSelect" class="hf-select-chip" aria-label="Scope">
+              <option value="Digital Democracy" ${state.canvasScope === 'Digital Democracy' ? 'selected' : ''}>Digital Democracy</option>
+              <option value="All Scopes" ${state.canvasScope === 'All Scopes' ? 'selected' : ''}>All Scopes</option>
+            </select>
+            <div class="hf-search-pill">
+              <span class="wf-ico" style="font-size:15px">search</span>
+              <input id="canvasSearchInput" class="hf-search-input" type="text" value="${esc(state.canvasSearch)}" placeholder="Search blog posts, quotes, and claims...">
+              <span class="sl-kbd"><kbd>/</kbd></span>
+            </div>
+          </div>
+          <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-nav="logic">
+            <span class="wf-ico" style="font-size:16px">account_tree</span>
+            <span>Logic Rules</span>
+          </button>
+          <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="open-modal" data-modal="addCard" data-payload="Design">
+            <span class="wf-ico" style="font-size:16px">add</span>
+            <span>Add Frame</span>
+          </button>
+        </section>
+
+        <div class="wf-list-note" style="padding:0 2px">
+          <span class="wf-ico" style="font-size:14px">drag_indicator</span>
+          <span>Drag cards across lanes or click any card to inspect, move, or edit its civic rule.</span>
+        </div>
+
+        <section class="sl-board">
+          ${lanes.map(lane => {
+            const laneCards = visibleCards.filter(c => c.col === lane.id);
+            return `
+              <div class="sl-lane" data-lane="${lane.id}">
+                <div class="sl-lane-head">
+                  <span class="sl-dot ${lane.dot}"></span>
+                  <span class="sl-lane-name hf-ellipsis">${lane.id}</span>
+                  <span class="sl-lane-n">${laneCards.length}</span>
+                  <button type="button" class="sl-lane-add" data-action="open-modal" data-modal="addCard" data-payload="${lane.id}" title="Add card to ${lane.id}">
+                    <span class="wf-ico" style="font-size:15px">add</span>
+                  </button>
+                </div>
+                ${laneCards.map(card => `
+                  <div class="sl-kcard" role="button" tabindex="0" draggable="true" data-card-id="${card.id}" data-action="edit-card">
+                    <div class="sl-kcard-title">${esc(card.title)}</div>
+                    <div class="sl-kcard-sub sl-mono">${esc(card.anchor)}</div>
+                    <div class="sl-kcard-foot">
+                      <span class="hf-pill hf-pill--neutral">${esc(card.tag)}</span>
+                      <span class="hf-avatar-init hf-tone-${card.tone}">${esc(card.assignee)}</span>
+                    </div>
+                  </div>
+                `).join('') || `<div style="padding:18px 8px;text-align:center;font-size:11.5px;color:var(--hf-ink-3);border:1px dashed var(--hf-line);border-radius:5px">Drop cards here</div>`}
+              </div>
+            `;
+          }).join('')}
+        </section>
+      </main>
+    `;
+  }
+
+  // --- Screen 4: Logic & Role Editor ---
+  function renderLogic() {
+    const p = getActiveProject();
+    const l = state.logic;
+    const totalAlloc = Number(l.securityPts) + Number(l.accessibilityPts) + Number(l.privacyPts);
+
+    return `
+      ${renderHeader('Logic &amp; Role Editor', false)}
+      <main class="main-scroll">
+        <section>
+          <div class="hf-sec-head">
+            <span class="hf-h3">Active Role Lenses and Simulation Parameters</span>
+            <div class="hf-segmented">
+              ${['First-time voter', 'Election auditor', 'Municipal official'].map(role => `
+                <button type="button" class="hf-segment ${l.roleLens === role ? 'hf-segment--on' : ''}" data-action="set-role-lens" data-val="${esc(role)}">${esc(role)}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="sl-props--rows">
+            <div class="sl-prop"><span class="sl-prop-label">Active Creator</span><span class="sl-prop-value">${esc(state.settings.authorIdentity)}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Blog Feed</span><span class="sl-prop-value">Digital Democracy (59 posts)</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Active Project</span><span class="sl-prop-value">${esc(p.title)}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Active Role Lens</span><span class="sl-prop-value" style="color:var(--hf-primary)">${esc(l.roleLens)}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Source Traceability</span><span class="sl-prop-value">100% quote-anchored</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Collaboration Sync</span><span class="sl-prop-value">Yjs WebSockets active</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Publishing Target</span><span class="sl-prop-value">Blogger API v3 embed</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Accessibility Standard</span><span class="sl-prop-value">${state.settings.accessibilityEnforced ? 'WCAG 2.2 AA compliant' : 'Relaxed check'}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Consensus Rule</span><span class="sl-prop-value">${l.mandatoryMinority || state.settings.consensusTransparency ? 'Minority reports always visible' : 'Optional minority report'}</span></div>
+          </div>
+        </section>
+
+        <section class="sl-form">
+          <div class="sl-form-head">
+            <span class="sl-form-title">Decision Branch and Trade-off Rules</span>
+            <span class="sl-mono" id="logicTotalDisplay" style="font-size:11.5px;color:${totalAlloc === Number(l.budgetPoints) ? 'var(--hf-success)' : 'var(--hf-warning)'}">
+              Allocated: ${totalAlloc} / ${l.budgetPoints} pts
+            </span>
+          </div>
+          <div class="sl-form-fields">
+            <label class="hf-field-wrap">
+              <span class="hf-label">Decision Branch Node</span>
+              <span class="hf-field">
+                <select id="logicBranch" class="hf-select">
+                  ${[
+                    'If identity verified, go to ballot',
+                    'If biometric fails, route to fallback PIN + paper audit',
+                    'If elderly/assisted mode, enlarge controls + voice guide'
+                  ].map(opt => `<option value="${esc(opt)}" ${l.branchNode === opt ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
+                </select>
+              </span>
+              <span class="hf-help">Route participants based on verified cryptographic identity status</span>
+            </label>
+
+            <label class="hf-field-wrap">
+              <span class="hf-label">Point Allocation Budget</span>
+              <span class="hf-field">
+                <input id="logicBudget" class="hf-input sl-mono" type="number" min="10" max="500" value="${esc(l.budgetPoints)}">
+                <span class="hf-affix">pts</span>
+              </span>
+              <span class="hf-help">Distribute total tokens across security, accessibility, and privacy</span>
+            </label>
+
+            <div class="hf-field-wrap">
+              <span class="hf-label">Trade-Off Simulator Weights</span>
+              <div class="sl-slider-box">
+                <div class="sl-slider-row">
+                  <div class="sl-slider-head"><span>Cryptographic Audit &amp; Security</span><span class="sl-slider-val">${l.securityPts} pts</span></div>
+                  <input class="sl-range" type="range" min="0" max="100" value="${l.securityPts}" data-slider="securityPts" aria-label="Security allocation">
+                </div>
+                <div class="sl-slider-row">
+                  <div class="sl-slider-head"><span>Voter Accessibility &amp; Exception Paths</span><span class="sl-slider-val">${l.accessibilityPts} pts</span></div>
+                  <input class="sl-range" type="range" min="0" max="100" value="${l.accessibilityPts}" data-slider="accessibilityPts" aria-label="Accessibility allocation">
+                </div>
+                <div class="sl-slider-row">
+                  <div class="sl-slider-head"><span>Ballot Secrecy &amp; Privacy</span><span class="sl-slider-val">${l.privacyPts} pts</span></div>
+                  <input class="sl-range" type="range" min="0" max="100" value="${l.privacyPts}" data-slider="privacyPts" aria-label="Privacy allocation">
+                </div>
+              </div>
+            </div>
+
+            <label class="hf-field-wrap">
+              <span class="hf-label">Trade-off Consequence Panel</span>
+              <span class="hf-field hf-field--area">
+                <textarea id="logicConsequence" class="hf-textarea">${esc(l.consequenceText)}</textarea>
+              </span>
+              <span class="hf-help">Warning displayed when security threshold exceeds privacy limits</span>
+            </label>
+
+            <div class="hf-field-wrap">
+              <span></span>
+              <div class="hf-check-field" role="button" tabindex="0" data-action="toggle-minority">
+                <span class="hf-check ${l.mandatoryMinority ? 'hf-check--on' : ''}">
+                  ${l.mandatoryMinority ? '<span class="wf-ico" style="font-size:13px">check</span>' : ''}
+                </span>
+                <div class="hf-check-body">
+                  <span class="hf-label">Mandatory Minority Report</span>
+                  <span class="hf-help" style="grid-column:auto">Enforces display of dissenting opinions regardless of consensus score</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="sl-actionbar">
+          <button type="button" class="hf-btn hf-btn--secondary hf-btn--lg" data-action="reset-logic">Reset Variables</button>
+          <button type="button" class="hf-btn hf-btn--primary hf-btn--lg" data-action="save-logic">Save Logic</button>
+        </div>
+      </main>
+    `;
+  }
+
+  // --- Screen 5: Source & Insight Inspector ---
+  function renderInspector() {
+    const p = getActiveProject();
+    return `
+      ${renderHeader('Source &amp; Insight Inspector', false)}
+      <main class="main-scroll">
+        <header class="sl-detail">
+          <div class="sl-detail-top">
+            <div>
+              <h1 class="sl-detail-name">${esc(p.title.replace(' mockup', ''))}</h1>
+              <div class="sl-detail-meta">
+                <span class="sl-dot sl-dot--success"></span>
+                <span>Digital Democracy · 100% quote-anchored civic blocks</span>
+              </div>
+            </div>
+            <div class="sl-detail-actions">
+              <button type="button" class="hf-icon-btn hf-icon-btn--outline" data-action="copy-source-link" title="Copy quote-anchored link">
+                <span class="wf-ico" style="font-size:16px">link</span>
+              </button>
+              <button type="button" class="hf-icon-btn hf-icon-btn--outline" data-action="open-modal" data-modal="share" title="Embed / Share">
+                <span class="wf-ico" style="font-size:16px">share</span>
+              </button>
+              <button type="button" class="hf-icon-btn hf-icon-btn--outline" data-action="toggle-bookmark" title="Bookmark">
+                <span class="wf-ico" style="font-size:16px;color:${state.bookmarked ? 'var(--hf-primary)' : 'inherit'}">${state.bookmarked ? 'bookmark' : 'bookmark_border'}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <section class="sl-comments">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-weight:600;font-size:13.5px">${state.voicePins.length} voice pins</span>
+            <span class="hf-pill hf-pill--neutral">Dissent tracking active</span>
+          </div>
+
+          ${state.voicePins.map(vp => `
+            <div class="sl-comment ${vp.isReply ? 'sl-comment--reply' : ''}">
+              <div class="sl-comment-avatar">${esc(vp.initials)}</div>
+              <div class="sl-comment-body">
+                <div class="sl-comment-meta">
+                  <span class="sl-comment-author">${esc(vp.author)}</span>
+                  <span class="sl-comment-time">${esc(vp.time)}</span>
+                </div>
+                <div class="sl-comment-text">${esc(vp.text)}</div>
+                <div class="sl-comment-actions">
+                  <button type="button" class="sl-comment-btn ${vp.liked ? 'is-liked' : ''}" data-action="like-pin" data-pin-id="${vp.id}">
+                    <span class="wf-ico" style="font-size:14px">${vp.liked ? 'favorite' : 'favorite_border'}</span>
+                    <span class="sl-mono">${vp.likes}</span>
+                  </button>
+                  <button type="button" class="sl-comment-btn" data-action="reply-pin" data-author="${esc(vp.author)}">Reply</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+
+          <form id="voicePinForm" style="display:flex;align-items:center;gap:10px;padding-top:4px">
+            <div class="sl-comment-avatar" style="width:28px;height:28px;font-size:10px">${esc(state.settings.authorIdentity.slice(0, 2))}</div>
+            <div class="hf-field" style="flex:1;min-height:34px">
+              <input id="voicePinInput" class="hf-input" type="text" value="${esc(state.newVoicePin)}" placeholder="Add a voice pin…">
+            </div>
+            <button type="submit" class="hf-btn hf-btn--primary hf-btn--md">Pin</button>
+          </form>
+        </section>
+
+        <section>
+          <div class="hf-sec-head">
+            <span class="hf-h3">Extraction &amp; Consensus Metrics</span>
+          </div>
+          <div class="sl-props--rows">
+            <div class="sl-prop"><span class="sl-prop-label">Active Blog</span><span class="sl-prop-value">Digital Democracy</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Signed-In Creator</span><span class="sl-prop-value">${esc(state.settings.authorIdentity)}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Extraction Confidence</span><span class="sl-prop-value sl-num">${esc(p.confidence)}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Active Collaboration</span><span class="sl-prop-value">Yjs WebSockets</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Publishing Target</span><span class="sl-prop-value">Blogger API v3</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Accessibility Standard</span><span class="sl-prop-value">${state.settings.accessibilityEnforced ? 'WCAG 2.2 AA' : 'Standard'}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Consensus Rule</span><span class="sl-prop-value">${state.settings.consensusTransparency ? 'Minority Report Visible' : 'Hidden'}</span></div>
+            <div class="sl-prop"><span class="sl-prop-label">Source Anchors</span><span class="sl-prop-value">${esc(p.sourceAnchor)}</span></div>
+          </div>
+        </section>
+      </main>
+    `;
+  }
+
+  // --- Screen 6: Settings ---
+  function renderSettings() {
+    const s = state.settings;
+    return `
+      ${renderHeader('Settings', true)}
+      <main class="main-scroll">
+        <div class="sl-settings">
+          <div>
+            <div class="sl-label" style="padding:0 2px 8px">Blogger &amp; Author</div>
+            <div class="sl-list--panel">
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="open-modal" data-modal="blogger">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">code</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Blogger API v3 Credentials</div>
+                  <div class="sl-set-desc">OAuth token for Digital Democracy publishing</div>
+                </div>
+                <span class="sl-set-end">
+                  <span style="color:${s.bloggerConnected ? 'var(--hf-success)' : 'var(--hf-danger)'};font-weight:500">${s.bloggerConnected ? 'Connected' : 'Disconnected'}</span>
+                  <span class="wf-ico" style="font-size:15px">chevron_right</span>
+                </span>
+              </div>
+
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="cycle-author">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">badge</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Author Identity</div>
+                  <div class="sl-set-desc">Default attribution for imported mockups (click to cycle)</div>
+                </div>
+                <span class="sl-set-end">
+                  <span class="sl-mono">${esc(s.authorIdentity)}</span>
+                  <span class="wf-ico" style="font-size:15px">chevron_right</span>
+                </span>
+              </div>
+
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="toggle-rtl">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">translate</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">RTL Bilingual Interface</div>
+                  <div class="sl-set-desc">Toggle live Right-to-Left layout direction for Arabic Digital Democracy posts</div>
+                </div>
+                <span class="sl-set-end">
+                  <span>${state.rtl ? 'Arabic RTL Active' : 'Arabic default (LTR preview)'}</span>
+                  <button type="button" class="hf-switch ${state.rtl ? 'hf-switch--on' : ''}" aria-checked="${state.rtl}" tabindex="-1"></button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sl-label" style="padding:0 2px 8px">Localization &amp; Access</div>
+            <div class="sl-list--panel">
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="toggle-setting" data-key="accessibilityEnforced">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">accessibility_new</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Accessibility Standard</div>
+                  <div class="sl-set-desc">Enforced contrast and keyboard navigation checks (WCAG 2.2 AA)</div>
+                </div>
+                <button type="button" class="hf-switch ${s.accessibilityEnforced ? 'hf-switch--on' : ''}" aria-checked="${s.accessibilityEnforced}" tabindex="-1"></button>
+              </div>
+
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="toggle-setting" data-key="offlineSync">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">refresh</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Offline Sync</div>
+                  <div class="sl-set-desc">IndexedDB sync via Yjs WebSockets</div>
+                </div>
+                <button type="button" class="hf-switch ${s.offlineSync ? 'hf-switch--on' : ''}" aria-checked="${s.offlineSync}" tabindex="-1"></button>
+              </div>
+
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="toggle-setting" data-key="consensusTransparency">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">gavel</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Consensus Transparency</div>
+                  <div class="sl-set-desc">Prevent hiding minority reports in published results</div>
+                </div>
+                <button type="button" class="hf-switch ${s.consensusTransparency ? 'hf-switch--on' : ''}" aria-checked="${s.consensusTransparency}" tabindex="-1"></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sl-label" style="padding:0 2px 8px">Appearance</div>
+            <div class="sl-list--panel">
+              <div class="sl-row sl-set-row" role="button" tabindex="0" data-action="toggle-scheme">
+                <span class="hf-tile"><span class="wf-ico" style="font-size:15px">dark_mode</span></span>
+                <div class="sl-set-text">
+                  <div class="sl-set-title">Slate Color Scheme</div>
+                  <div class="sl-set-desc">Switch between Slate Light and Slate Dark surfaces</div>
+                </div>
+                <span class="sl-set-end">
+                  <span>${state.scheme === 'dark' ? 'Dark' : 'Light'}</span>
+                  <button type="button" class="hf-switch ${state.scheme === 'dark' ? 'hf-switch--on' : ''}" tabindex="-1"></button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  // --- Modals ---
+  function renderModal() {
+    if (!state.modal) return '';
+
+    if (state.modal === 'cmd') {
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">search</span> Quick Jump Command Palette</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div class="sl-label">Screens</div>
+              <div class="sl-list--panel">
+                ${SUB_TABS.map(t => `
+                  <div class="sl-row" role="button" tabindex="0" data-nav="${t.id}" data-close="1">
+                    <span class="wf-ico" style="font-size:16px">${t.icon}</span>
+                    <span style="flex:1;font-weight:500">${esc(t.label)}</span>
+                    <span class="sl-mono" style="font-size:11px;color:var(--hf-ink-3)">Screen</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="sl-label">Active Mockups</div>
+              <div class="sl-list--panel">
+                ${state.mockups.map(m => `
+                  <div class="sl-row" role="button" tabindex="0" data-action="select-mockup" data-mockup-id="${m.id}">
+                    <span class="sl-dot sl-dot--success"></span>
+                    <span style="flex:1;font-weight:500">${esc(m.title)}</span>
+                    <span class="hf-pill hf-pill--neutral">${esc(m.badge)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'notif') {
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">notifications</span> Collaboration &amp; Audit Feed</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div class="sl-list--panel">
+                ${state.notifications.map(n => `
+                  <div class="sl-row">
+                    <span class="sl-dot ${n.unread ? 'sl-dot--success sl-dot--ring' : 'sl-dot--neutral'}"></span>
+                    <div style="flex:1">
+                      <div style="font-weight:600;font-size:13px">${esc(n.title)}</div>
+                      <div style="font-size:12px;color:var(--hf-ink-2)">${esc(n.desc)}</div>
+                    </div>
+                    <span class="sl-mono" style="font-size:11px;color:var(--hf-ink-3)">${esc(n.time)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="mark-all-read">Mark all read</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="close-modal">Done</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'ai') {
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico" style="color:var(--hf-primary)">auto_awesome</span> AI Civic Claim &amp; Node Extractor</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div style="font-size:12.5px;color:var(--hf-ink-2)">Select a Digital Democracy article to extract quote-anchored UI frames and decision nodes onto the Canvas.</div>
+              <select id="aiPostSelect" class="hf-field" style="width:100%;font-size:13px">
+                ${state.blogPosts.map(p => `<option value="${p.id}">${esc(p.title)} (${p.lang})</option>`).join('')}
+              </select>
+              <div class="sl-props--rows">
+                <div class="sl-prop"><span class="sl-prop-label">Detected Civic Frame</span><span class="sl-prop-value">Cryptographic Ballot Receipt</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">Decision Node</span><span class="sl-prop-value">Offline Exception Path</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">Extraction Confidence</span><span class="sl-prop-value sl-num">98.4%</span></div>
+              </div>
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="close-modal">Cancel</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="run-ai-extract">Extract to Canvas</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'addCard') {
+      const col = state.modalPayload || 'Design';
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">add_box</span> Add Civic Card to ${esc(col)}</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <form id="addCardForm">
+              <div class="sl-modal-body">
+                <label style="display:flex;flex-direction:column;gap:5px">
+                  <span class="sl-label">Card Title</span>
+                  <input id="newCardTitle" class="hf-field" type="text" required placeholder="e.g., Paper Ballot Fallback Modal">
+                </label>
+                <label style="display:flex;flex-direction:column;gap:5px">
+                  <span class="sl-label">Block Tag</span>
+                  <select id="newCardTag" class="hf-field">
+                    <option value="UI Frame">UI Frame</option>
+                    <option value="Decision Node">Decision Node</option>
+                    <option value="Trade-Off">Trade-Off</option>
+                    <option value="Civic Rule">Civic Rule</option>
+                    <option value="Accessibility">Accessibility</option>
+                  </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:5px">
+                  <span class="sl-label">Source Anchor</span>
+                  <input id="newCardAnchor" class="hf-field sl-mono" type="text" value="Paragraph 14">
+                </label>
+              </div>
+              <div class="sl-modal-foot">
+                <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="close-modal">Cancel</button>
+                <button type="submit" class="hf-btn hf-btn--primary hf-btn--md">Add Card</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'editCard') {
+      const card = state.kanbanCards.find(c => c.id === state.modalPayload);
+      if (!card) return '';
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">layers</span> ${esc(card.title)}</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div class="sl-props--rows">
+                <div class="sl-prop"><span class="sl-prop-label">Stage</span><span class="sl-prop-value">${esc(card.col)}</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">Block Type</span><span class="sl-prop-value">${esc(card.tag)}</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">Source Anchor</span><span class="sl-prop-value sl-mono">${esc(card.anchor)}</span></div>
+              </div>
+              <div class="sl-label" style="margin-top:6px">Move to Lane</div>
+              <div class="sl-chips">
+                ${['Design', 'Prototype', 'Validate'].map(col => `
+                  <button type="button" class="hf-chip ${card.col === col ? 'hf-chip--on' : ''}" data-action="move-card-col" data-card-id="${card.id}" data-col="${col}">${col}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--ghost hf-btn--md" style="color:var(--hf-danger);margin-inline-end:auto" data-action="delete-card" data-card-id="${card.id}">Delete</button>
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-nav="inspector" data-close="1">Source Inspector</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-nav="logic" data-close="1">Edit Logic</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'preview') {
+      const p = getActiveProject();
+      const l = state.logic;
+      const steps = [
+        {
+          title: 'Step 1 · Welcome & Role Lens',
+          body: `Viewing as "${l.roleLens}" for ${p.title}. All claims are 100% quote-anchored to Digital Democracy (${p.sourceAnchor}).`,
+          cta: 'Begin Readiness Check'
+        },
+        {
+          title: 'Step 2 · Identity & Branch Rule',
+          body: `Active rule: "${l.branchNode}". Toggle voter verification status below to test branching.`,
+          cta: 'Proceed to Trade-Offs'
+        },
+        {
+          title: 'Step 3 · Consensus & Minority Report',
+          body: `Budget: ${l.budgetPoints} pts (Security ${l.securityPts} / Accessibility ${l.accessibilityPts} / Privacy ${l.privacyPts}). Consequence: ${l.consequenceText}`,
+          cta: 'Restart Simulation'
+        }
+      ];
+      const cur = steps[state.previewStep];
+      const showMinority = state.previewStep === 2 && (l.mandatoryMinority || state.settings.consensusTransparency);
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico" style="color:var(--hf-primary)">play_circle</span> Playable Prototype Preview</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div style="display:flex;gap:4px">
+                ${steps.map((_, idx) => `<div style="flex:1;height:4px;border-radius:2px;background:${idx <= state.previewStep ? 'var(--hf-primary)' : 'var(--hf-surface-3)'}"></div>`).join('')}
+              </div>
+              <div style="font-size:15px;font-weight:600;margin-top:4px">${cur.title}</div>
+              <div style="font-size:13px;color:var(--hf-ink-2);line-height:1.5">${esc(cur.body)}</div>
+
+              ${state.previewStep === 1 ? `
+                <div class="sl-row" role="button" tabindex="0" data-action="toggle-preview-verify">
+                  <span class="sl-dot ${state.previewIdentityVerified ? 'sl-dot--success' : 'sl-dot--warning'}"></span>
+                  <span style="flex:1;font-weight:500">Cryptographic Voter ID Verified</span>
+                  <button type="button" class="hf-switch ${state.previewIdentityVerified ? 'hf-switch--on' : ''}" tabindex="-1"></button>
+                </div>
+                <div style="padding:10px;border-radius:6px;background:var(--hf-surface-2);font-size:12px">
+                  Outcome: <strong>${state.previewIdentityVerified ? 'Routed directly to encrypted ballot' : 'Routed to fallback paper-audit & accessibility kiosk'}</strong>
+                </div>
+              ` : ''}
+
+              ${showMinority ? `
+                <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--hf-warning);background:var(--hf-warning-soft);font-size:12.5px">
+                  <strong>Mandatory Minority Report Visible:</strong> ${esc(state.voicePins[1]?.text || 'Exception path must remain accessible for non-smartphone voters.')}
+                </div>
+              ` : ''}
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="close-modal">Close</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="next-preview-step">${cur.cta}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'blogger') {
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">code</span> Blogger API v3 Connection</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div class="sl-props--rows">
+                <div class="sl-prop"><span class="sl-prop-label">Target Blog</span><span class="sl-prop-value">Digital Democracy</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">OAuth Status</span><span class="sl-prop-value" style="color:var(--hf-success)">${state.settings.bloggerConnected ? 'Active Token' : 'Disconnected'}</span></div>
+                <div class="sl-prop"><span class="sl-prop-label">RSS Sync</span><span class="sl-prop-value sl-mono">59 posts indexed</span></div>
+              </div>
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="toggle-blogger-conn">${state.settings.bloggerConnected ? 'Disconnect' : 'Reconnect'}</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="close-modal">Done</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (state.modal === 'share') {
+      const p = getActiveProject();
+      const snippet = `<iframe src="https://democracycave.studio/embed/${p.id}" title="${esc(p.title)}" width="100%" height="620"></iframe>`;
+      return `
+        <div class="sl-modal-backdrop" data-action="close-modal">
+          <div class="sl-modal" onclick="event.stopPropagation()">
+            <div class="sl-modal-head">
+              <span class="sl-modal-title"><span class="wf-ico">share</span> Publish to Blogger API v3</span>
+              <button type="button" class="hf-icon-btn" data-action="close-modal"><span class="wf-ico">close</span></button>
+            </div>
+            <div class="sl-modal-body">
+              <div style="font-size:12.5px;color:var(--hf-ink-2)">Embed snippet for Digital Democracy post (${esc(p.sourceSlug)}):</div>
+              <textarea class="hf-field sl-mono" style="width:100%;min-height:80px;padding:10px;font-size:11.5px" readonly>${esc(snippet)}</textarea>
+            </div>
+            <div class="sl-modal-foot">
+              <button type="button" class="hf-btn hf-btn--secondary hf-btn--md" data-action="close-modal">Close</button>
+              <button type="button" class="hf-btn hf-btn--primary hf-btn--md" data-action="copy-embed">Copy Embed Code</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
+  function renderToast() {
+    if (!state.toast) return '';
+    return `
+      <div class="sl-toast-wrap">
+        <div class="sl-toast">
+          <span class="wf-ico sl-toast-ico">check_circle</span>
+          <span>${esc(state.toast.message)}</span>
+          ${state.toast.undoFn ? `<button type="button" class="sl-toast-undo" data-action="toast-undo">Undo</button>` : ''}
+          <button type="button" class="hf-icon-btn" style="color:var(--hf-on-inverse-2);width:22px;height:22px" data-action="dismiss-toast">
+            <span class="wf-ico" style="font-size:14px">close</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Main Render ---
+  function render() {
+    const app = document.getElementById('app');
+    app.setAttribute('data-scheme', state.scheme);
+    app.setAttribute('dir', state.rtl ? 'rtl' : 'ltr');
+
+    let screenHtml = '';
+    if (state.screen === 'studio') screenHtml = renderStudio();
+    else if (state.screen === 'brief') screenHtml = renderBrief();
+    else if (state.screen === 'canvas') screenHtml = renderCanvas();
+    else if (state.screen === 'logic') screenHtml = renderLogic();
+    else if (state.screen === 'inspector') screenHtml = renderInspector();
+    else if (state.screen === 'settings') screenHtml = renderSettings();
+
+    app.innerHTML = `
+      <div class="wf-split">
+        ${renderSidebar()}
+        <div class="wf-pane" data-pane="right">
+          ${screenHtml}
+        </div>
+      </div>
+      ${renderModal()}
+      ${renderToast()}
+    `;
+
+    bindDynamicInputs();
+    bindDragAndDrop();
+  }
+
+  // --- Direct DOM updater for Logic derived UI (avoids full re-render while dragging sliders) ---
+  function updateLogicDerivedUI() {
+    const l = state.logic;
+
+    if (l.securityPts > 60) {
+      l.consequenceText = 'High security allocation triggers strict audit logging';
+    } else if (l.accessibilityPts > 50) {
+      l.consequenceText = 'Accessibility-first mode unlocks simplified UI and voice prompts';
+    } else {
+      l.consequenceText = 'Balanced allocation maintains standard cryptographic audit and privacy';
+    }
+
+    document.querySelectorAll('input[data-slider]').forEach(slider => {
+      const key = slider.getAttribute('data-slider');
+      const row = slider.closest('.sl-slider-row');
+      const valEl = row && row.querySelector('.sl-slider-val');
+      if (valEl) valEl.textContent = l[key] + ' pts';
+    });
+
+    const ta = document.getElementById('logicConsequence');
+    if (ta) ta.value = l.consequenceText;
+
+    const total = Number(l.securityPts) + Number(l.accessibilityPts) + Number(l.privacyPts);
+    const totalEl = document.getElementById('logicTotalDisplay');
+    if (totalEl) {
+      totalEl.textContent = `Allocated: ${total} / ${l.budgetPoints} pts`;
+      totalEl.style.color = total === Number(l.budgetPoints) ? 'var(--hf-success)' : 'var(--hf-warning)';
+    }
+  }
+
+  // --- Bind Inputs & Drag-and-Drop ---
+  function bindDynamicInputs() {
+    const studioSearch = document.getElementById('studioSearchInput');
+    if (studioSearch) {
+      studioSearch.addEventListener('input', e => {
+        const pos = e.target.selectionStart;
+        state.studioSearch = e.target.value;
+        render();
+        const el = document.getElementById('studioSearchInput');
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+
+    const canvasSearch = document.getElementById('canvasSearchInput');
+    if (canvasSearch) {
+      canvasSearch.addEventListener('input', e => {
+        const pos = e.target.selectionStart;
+        state.canvasSearch = e.target.value;
+        render();
+        const el = document.getElementById('canvasSearchInput');
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+
+    const canvasScope = document.getElementById('canvasScopeSelect');
+    if (canvasScope) {
+      canvasScope.addEventListener('change', e => {
+        state.canvasScope = e.target.value;
+        render();
+      });
+    }
+
+    // Brief form bindings
+    const briefTitle = document.getElementById('briefTitle');
+    if (briefTitle) briefTitle.addEventListener('input', e => { state.briefDraft.title = e.target.value; });
+    const briefAudience = document.getElementById('briefAudience');
+    if (briefAudience) briefAudience.addEventListener('change', e => { state.briefDraft.audience = e.target.value; });
+    const briefMode = document.getElementById('briefMode');
+    if (briefMode) briefMode.addEventListener('change', e => { state.briefDraft.mode = e.target.value; });
+    const briefFidelity = document.getElementById('briefFidelity');
+    if (briefFidelity) briefFidelity.addEventListener('change', e => { state.briefDraft.fidelity = e.target.value; });
+
+    // Logic form bindings
+    const logicBranch = document.getElementById('logicBranch');
+    if (logicBranch) logicBranch.addEventListener('change', e => { state.logic.branchNode = e.target.value; });
+
+    const logicBudget = document.getElementById('logicBudget');
+    if (logicBudget) {
+      logicBudget.addEventListener('input', e => {
+        state.logic.budgetPoints = Number(e.target.value) || 0;
+        updateLogicDerivedUI();
+      });
+    }
+
+    // Sliders: update state + derived UI only — do NOT full re-render while dragging
+    document.querySelectorAll('input[data-slider]').forEach(slider => {
+      slider.addEventListener('input', e => {
+        const key = e.target.getAttribute('data-slider');
+        state.logic[key] = Number(e.target.value);
+        updateLogicDerivedUI();
+      });
+    });
+
+    // Voice pin form
+    const vpForm = document.getElementById('voicePinForm');
+    if (vpForm) {
+      vpForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('voicePinInput');
+        const text = (input && input.value ? input.value : '').trim();
+        if (!text) return;
+        state.voicePins.push({
+          id: 'vp' + Date.now(),
+          author: state.settings.authorIdentity,
+          initials: state.settings.authorIdentity.slice(0, 2).toUpperCase(),
+          time: 'Just now',
+          text,
+          likes: 0,
+          liked: false,
+          isReply: text.startsWith('@')
+        });
+        state.newVoicePin = '';
+        showToast('Voice pin added to Source Inspector');
+      });
+    }
+
+    const vpInput = document.getElementById('voicePinInput');
+    if (vpInput) {
+      vpInput.addEventListener('input', e => { state.newVoicePin = e.target.value; });
+    }
+
+    // Add Card form
+    const addCardForm = document.getElementById('addCardForm');
+    if (addCardForm) {
+      addCardForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('newCardTitle');
+        const title = (titleEl ? titleEl.value : '').trim();
+        const tagEl = document.getElementById('newCardTag');
+        const tag = tagEl ? tagEl.value : 'UI Frame';
+        const anchorEl = document.getElementById('newCardAnchor');
+        const anchor = (anchorEl ? anchorEl.value : '').trim() || 'Paragraph 1';
+        if (!title) return;
+        state.kanbanCards.push({
+          id: 'c' + Date.now(),
+          col: state.modalPayload || 'Design',
+          title,
+          tag,
+          assignee: state.settings.authorIdentity[0] || 'A',
+          tone: 'primary',
+          scope: 'Digital Democracy',
+          anchor
+        });
+        const col = state.modalPayload || 'Design';
+        state.modal = null;
+        showToast(`Added "${title}" to ${col}`);
+      });
+    }
+  }
+
+  let draggedCardId = null;
+  let dragHappened = false;
+
+  function bindDragAndDrop() {
+    document.querySelectorAll('.sl-kcard[draggable="true"]').forEach(card => {
+      card.addEventListener('dragstart', e => {
+        draggedCardId = card.getAttribute('data-card-id');
+        dragHappened = true;
+        card.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('is-dragging');
+        document.querySelectorAll('.sl-lane').forEach(l => l.classList.remove('is-drag-over'));
+        setTimeout(() => { dragHappened = false; }, 50);
+      });
+    });
+
+    document.querySelectorAll('.sl-lane[data-lane]').forEach(lane => {
+      lane.addEventListener('dragover', e => {
+        e.preventDefault();
+        lane.classList.add('is-drag-over');
+      });
+      lane.addEventListener('dragleave', () => {
+        lane.classList.remove('is-drag-over');
+      });
+      lane.addEventListener('drop', e => {
+        e.preventDefault();
+        lane.classList.remove('is-drag-over');
+        const targetCol = lane.getAttribute('data-lane');
+        const card = state.kanbanCards.find(c => c.id === draggedCardId);
+        if (card && card.col !== targetCol) {
+          const prevCol = card.col;
+          card.col = targetCol;
+          showToast(`Moved "${card.title}" to ${targetCol}`, () => {
+            card.col = prevCol;
+            render();
+          });
+        }
+        draggedCardId = null;
+      });
+    });
+  }
+
+  // --- Global Click Delegation ---
+  document.getElementById('app').addEventListener('click', e => {
+    const navBtn = e.target.closest('[data-nav]');
+    if (navBtn) {
+      state.screen = navBtn.getAttribute('data-nav');
+      if (navBtn.hasAttribute('data-close')) state.modal = null;
+      render();
+      return;
+    }
+
+    const actionEl = e.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    // Prevent card click from firing right after a drag
+    if (actionEl.classList.contains('sl-kcard') && dragHappened) return;
+
+    const action = actionEl.getAttribute('data-action');
+
+    switch (action) {
+      case 'toggle-sidebar':
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        render();
+        break;
+
+      case 'toggle-scheme':
+        state.scheme = state.scheme === 'light' ? 'dark' : 'light';
+        render();
+        break;
+
+      case 'toggle-studio-filters':
+        state.showStudioFilters = !state.showStudioFilters;
+        render();
+        break;
+
+      case 'set-lang-filter':
+        state.studioLangFilter = actionEl.getAttribute('data-val');
+        render();
+        break;
+
+      case 'set-studio-chip':
+        state.studioChip = actionEl.getAttribute('data-val');
+        render();
+        break;
+
+      case 'create-brief-from-post': {
+        const post = state.blogPosts.find(p => p.id === actionEl.getAttribute('data-post-id'));
+        if (post) {
+          state.briefDraft = {
+            title: post.title,
+            audience: 'First-time voter',
+            mode: 'Facilitated workshop',
+            fidelity: 'Playable prototype',
+            sourceSlug: post.slug
+          };
+          state.screen = 'brief';
+          showToast(`Loaded "${post.title}" into Mockup Brief`);
+        }
+        break;
+      }
+
+      case 'select-mockup': {
+        const id = actionEl.getAttribute('data-mockup-id');
+        state.activeProjectId = id;
+        const m = getActiveProject();
+        state.briefDraft.title = m.title;
+        state.briefDraft.audience = m.audience;
+        state.briefDraft.mode = m.mode;
+        state.briefDraft.fidelity = m.fidelity;
+        state.briefDraft.sourceSlug = m.sourceSlug;
+        state.modal = null;
+        state.screen = 'canvas';
+        showToast(`Opened "${m.title}" in Canvas`);
+        break;
+      }
+
+      case 'save-brief-draft': {
+        const newId = 'm' + Date.now();
+        const title = state.briefDraft.title || 'Untitled civic mockup';
+        state.mockups.unshift({
+          id: newId,
+          title,
+          badge: 'Draft',
+          badgeTone: 'warning',
+          sub: `${state.briefDraft.audience} · ${state.briefDraft.mode}`,
+          meta: `Just now · ${state.settings.authorIdentity}`,
+          status: 'Editing',
+          statusTone: 'neutral',
+          audience: state.briefDraft.audience,
+          mode: state.briefDraft.mode,
+          fidelity: state.briefDraft.fidelity,
+          sourceSlug: state.briefDraft.sourceSlug,
+          sourceAnchor: 'Paragraph 1',
+          confidence: '97.5%'
+        });
+        state.activeProjectId = newId;
+        state.screen = 'studio';
+        showToast(`Saved "${title}" to Your Mockups`);
+        break;
+      }
+
+      case 'open-canvas-from-brief':
+        state.screen = 'canvas';
+        showToast(`Opened Canvas for "${state.briefDraft.title}"`);
+        break;
+
+      case 'set-role-lens':
+        state.logic.roleLens = actionEl.getAttribute('data-val');
+        render();
+        break;
+
+      case 'toggle-minority':
+        state.logic.mandatoryMinority = !state.logic.mandatoryMinority;
+        render();
+        break;
+
+      case 'reset-logic': {
+        const prev = { ...state.logic };
+        state.logic = {
+          roleLens: 'First-time voter',
+          branchNode: 'If identity verified, go to ballot',
+          budgetPoints: 100,
+          securityPts: 45,
+          accessibilityPts: 35,
+          privacyPts: 20,
+          consequenceText: 'High security allocation triggers strict audit logging',
+          mandatoryMinority: false
+        };
+        showToast('Logic variables reset to defaults', () => {
+          state.logic = prev;
+          render();
+        });
+        break;
+      }
+
+      case 'save-logic':
+        showToast(`Logic & Role rules saved for ${getActiveProject().title}`);
+        break;
+
+      case 'like-pin': {
+        const pin = state.voicePins.find(v => v.id === actionEl.getAttribute('data-pin-id'));
+        if (pin) {
+          pin.liked = !pin.liked;
+          pin.likes += pin.liked ? 1 : -1;
+          render();
+        }
+        break;
+      }
+
+      case 'reply-pin': {
+        const author = actionEl.getAttribute('data-author');
+        state.newVoicePin = `@${author} `;
+        render();
+        const el = document.getElementById('voicePinInput');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        break;
+      }
+
+      case 'copy-source-link':
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+        showToast('Copied quote-anchored link to clipboard');
+        break;
+
+      case 'copy-embed':
+        state.modal = null;
+        showToast('Copied Blogger API v3 iframe embed snippet');
+        break;
+
+      case 'toggle-bookmark':
+        state.bookmarked = !state.bookmarked;
+        showToast(state.bookmarked ? 'Bookmarked in Studio' : 'Bookmark removed');
+        break;
+
+      case 'toggle-setting': {
+        const key = actionEl.getAttribute('data-key');
+        state.settings[key] = !state.settings[key];
+        render();
+        break;
+      }
+
+      case 'toggle-rtl':
+        state.rtl = !state.rtl;
+        showToast(state.rtl ? 'Switched to Arabic RTL layout' : 'Switched to LTR layout');
+        break;
+
+      case 'cycle-author': {
+        const authors = ['AIMTY', 'Fatima Al-Hassan', 'Tariq Mansour', 'Civic Validator'];
+        const idx = authors.indexOf(state.settings.authorIdentity);
+        state.settings.authorIdentity = authors[(idx + 1) % authors.length];
+        showToast(`Author identity set to ${state.settings.authorIdentity}`);
+        break;
+      }
+
+      case 'toggle-blogger-conn':
+        state.settings.bloggerConnected = !state.settings.bloggerConnected;
+        render();
+        break;
+
+      case 'open-modal':
+        state.modal = actionEl.getAttribute('data-modal');
+        state.modalPayload = actionEl.getAttribute('data-payload') || null;
+        if (state.modal === 'preview') state.previewStep = 0;
+        render();
+        break;
+
+      case 'close-modal':
+        state.modal = null;
+        render();
+        break;
+
+      case 'mark-all-read':
+        state.notifications.forEach(n => { n.unread = false; });
+        render();
+        break;
+
+      case 'run-ai-extract': {
+        const selEl = document.getElementById('aiPostSelect');
+        const selId = selEl ? selEl.value : null;
+        const post = state.blogPosts.find(p => p.id === selId) || state.blogPosts[0];
+        state.kanbanCards.push({
+          id: 'c' + Date.now(),
+          col: 'Design',
+          title: post.title.split(':')[0] + ' Frame',
+          tag: 'AI Extracted',
+          assignee: 'AI',
+          tone: 'primary',
+          scope: 'Digital Democracy',
+          anchor: 'Paragraph 14'
+        });
+        state.modal = null;
+        state.screen = 'canvas';
+        showToast(`Extracted civic block from "${post.title}"`);
+        break;
+      }
+
+      case 'edit-card':
+        state.modal = 'editCard';
+        state.modalPayload = actionEl.getAttribute('data-card-id');
+        render();
+        break;
+
+      case 'move-card-col': {
+        const card = state.kanbanCards.find(c => c.id === actionEl.getAttribute('data-card-id'));
+        const col = actionEl.getAttribute('data-col');
+        if (card) {
+          card.col = col;
+          state.modal = null;
+          showToast(`Moved "${card.title}" to ${col}`);
+        }
+        break;
+      }
+
+      case 'delete-card': {
+        const id = actionEl.getAttribute('data-card-id');
+        const idx = state.kanbanCards.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          const [removed] = state.kanbanCards.splice(idx, 1);
+          state.modal = null;
+          showToast(`Deleted "${removed.title}"`, () => {
+            state.kanbanCards.splice(idx, 0, removed);
+            render();
+          });
+        }
+        break;
+      }
+
+      case 'toggle-preview-verify':
+        state.previewIdentityVerified = !state.previewIdentityVerified;
+        render();
+        break;
+
+      case 'next-preview-step':
+        state.previewStep = (state.previewStep + 1) % 3;
+        render();
+        break;
+
+      case 'toast-undo':
+        if (state.toast && state.toast.undoFn) {
+          const fn = state.toast.undoFn;
+          state.toast = null;
+          fn();
+        }
+        break;
+
+      case 'dismiss-toast':
+        state.toast = null;
+        render();
+        break;
+    }
+  });
+
+  // --- Keyboard: activate role="button" elements with Enter/Space ---
+  document.getElementById('app').addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]:not(button)')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
+
+  // --- Global keyboard shortcuts ---
+  window.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      state.modal = state.modal === 'cmd' ? null : 'cmd';
+      render();
+    } else if (e.key === 'Escape' && state.modal) {
+      state.modal = null;
+      render();
+    } else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement && document.activeElement.tagName)) {
+      const searchEl = document.getElementById('studioSearchInput') || document.getElementById('canvasSearchInput');
+      if (searchEl) {
+        e.preventDefault();
+        searchEl.focus();
+      }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
