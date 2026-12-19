@@ -105,7 +105,7 @@ An interactive web platform providing:
 | **Auth** | JWT · OAuth 2.0 |
 | **DevOps** | Docker · GitHub Actions |
 
-> ✏️ _Update this section to match the actual stack used in your repo._
+
 
 ---
 
