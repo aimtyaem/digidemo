@@ -1,4 +1,5 @@
 import os
+import uuid
 os.environ["DATABASE_URL"] = "sqlite:///./test_digital_democracy.db"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-tests"
 from fastapi.testclient import TestClient
@@ -11,7 +12,7 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 def test_register_propose_vote_and_results():
-    email = "test-citizen@example.com"
+    email = f"test-{uuid.uuid4().hex}@example.com"
     register = client.post("/api/auth/register", json={
         "name": "Test Citizen", "email": email, "password": "secure-passphrase-123"
     })
