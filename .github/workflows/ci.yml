@@ -1,22 +1,55 @@
 name: Civic MVP CI
+
 on:
   push:
-    branches: [main, feature/civic-platform-mvp]
+    branches:
+      - main
+      - feature/civic-platform-mvp
   pull_request:
-    branches: [main]
+    branches:
+      - main
     paths:
       - "backend/**"
       - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
 jobs:
   backend-tests:
+    name: Backend tests (Python 3.12)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+    env:
+      DATABASE_URL: sqlite:////tmp/digital-democracy-ci.db
+      JWT_SECRET: ci-only-secret-that-must-never-be-used-in-production
+      JWT_EXPIRE_MINUTES: "15"
+      CORS_ORIGINS: http://localhost:5173
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: pytest -q
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Show Python and pip versions
+        run: |
+          python --version
+          python -m pip --version
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile backend modules
+        run: python -m compileall -q app tests
+
+      - name: Run API tests
+        run: python -m pytest -vv --maxfail=1
