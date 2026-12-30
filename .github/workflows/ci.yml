@@ -50,3 +50,5 @@ jobs:
         run: alembic upgrade head
       - name: Run API tests
         run: python -m pytest -vv --maxfail=1
+      - name: Build production container
+        run: docker build -t digital-democracy-api:ci .
