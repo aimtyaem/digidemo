@@ -76,3 +76,50 @@ Retain workflow events, evidence provenance and limitations, consultation counts
 - Only administrators can accept/reject amendments; decisions require reasons and cannot be repeated.
 - Minority reports remain separately accessible and are not collapsed into the consensus score.
 - Consultation remains advisory; no automatic or legally binding decision is inferred from the indicator.
+
+
+## 6. Phase C — Execution and Accountability
+
+Phase C adds human-governed records and protected APIs for the post-deliberation stages. These records support accountability; they do not grant the application authority to commit public funds or bind a municipality.
+
+### Conflict classification and mediation
+Administrators classify a case as value/identity, factual uncertainty, resource, process, representation, or other, with low/medium/high severity, a summary, and a mediation-required flag. A resolution is recorded with the resolving administrator and timestamp. Classification is a routing aid, not a finding of fault or misconduct.
+
+### Targeted outreach — maximum two cycles
+Each case can have at most two recorded outreach cycles. Each cycle records target group, method (survey, local forum, open data, interview, or assembly), objective, findings, limitations, responsible administrator, and timestamp. Cycle 2 does not automatically resolve a conflict; it is a final additional consultation cycle. The API rejects a third cycle.
+
+### Decision records and responsible authorities
+A formal decision can be recorded only at decision readiness. Each version records outcome (adopt, pilot, budget, no action, or park), rationale, responsible authority, authority basis, deciding administrator, and conditions. Creating the first decision advances the case to decision_recorded and appends a workflow event. The named authority and basis must be verified by the real-world institution; an application administrator cannot confer statutory authority.
+
+### Implementation plans, budgets, owners, and milestones
+An implementation plan must reference a decision for the same proposal with an adopt, pilot, or budget outcome. It records named owner and organization, objective, budget amount, ISO currency code, funding source, start/target dates, and status. Milestones record deliverables, due dates, status, completion notes, and the administrator making the update. Budget entries are planning records, not payment instructions or proof of appropriation.
+
+### Outcome monitoring and public audits
+Outcome metrics retain baseline, target, current value, unit, source, measurement date, and recorder. Public audit records retain auditor identity, scope, findings, recommendations, and evidence summary. Only records explicitly marked published are returned by the public audit endpoint. Publication remains an administrator action; sensitive personal information should not be placed in public audit fields.
+
+### Continue / amend / scale / sunset
+An administrator records a lifecycle review against a decision version, with one of continue, amend, scale, or sunset and a reason. When the case is at public_audit, continue/scale routes back to execution_monitoring, amend routes to scope_revision, and sunset archives the case. All resulting stage changes append workflow events. Lifecycle reviews remain explicit human decisions and are not calculated from consensus scores.
+
+### Phase C API summary
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| POST | /api/admin/proposals/{id}/conflicts | Admin | Classify a conflict |
+| POST | /api/admin/proposals/{id}/conflicts/{conflict_id}/resolve | Admin | Record mediation resolution |
+| GET | /api/proposals/{id}/conflicts | Public | List conflict records |
+| POST | /api/admin/proposals/{id}/outreach-cycles | Admin | Record cycle 1 or 2 |
+| GET | /api/proposals/{id}/outreach-cycles | Public | Read outreach history |
+| POST | /api/admin/proposals/{id}/decisions | Admin | Record formal decision and authority |
+| GET | /api/proposals/{id}/decisions | Public | Read decision versions |
+| POST | /api/admin/proposals/{id}/implementation-plans | Admin | Create plan linked to an eligible decision |
+| POST | /api/admin/implementation-plans/{plan_id}/milestones | Admin | Add milestone |
+| PATCH | /api/admin/milestones/{milestone_id} | Admin | Update milestone status |
+| GET | /api/proposals/{id}/milestones | Public | Read milestone status |
+| POST | /api/admin/proposals/{id}/outcome-metrics | Admin | Record outcome observation |
+| GET | /api/proposals/{id}/outcome-metrics | Public | Read outcome observations |
+| POST | /api/admin/proposals/{id}/public-audits | Admin | Record audit |
+| GET | /api/proposals/{id}/public-audits | Public | Read published audits |
+| POST | /api/admin/proposals/{id}/lifecycle-reviews | Admin | Record lifecycle choice |
+| GET | /api/proposals/{id}/lifecycle-reviews | Public | Read lifecycle history |
+
+Phase C data tables are created by the existing SQLAlchemy metadata startup. Existing installations should still move to versioned Alembic migrations before production. Public endpoints intentionally omit unpublished audit reports, while other public records must be reviewed for personal or confidential information before deployment.
