@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import select, func
 from .database import get_db
-from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord, Amendment, MinorityReport, ConflictAssessment, OutreachCycle, DecisionRecord, ImplementationPlan, ImplementationMilestone, OutcomeMetric, PublicAudit, LifecycleReview
+from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord, Amendment, MinorityReport, ConflictAssessment, OutreachCycle, DecisionRecord, ImplementationPlan, ImplementationMilestone, OutcomeMetric, PublicAudit, LifecycleReview, SecurityAuditLog
 from .schemas import UserCreate, LoginIn, TokenOut, UserOut, ProposalCreate, ProposalOut, VoteCreate, VoteOut, ResultsOut, CommentCreate, CommentOut, ProposalStatusUpdate, WorkflowTransitionIn, WorkflowEventOut, EvidenceCreate, EvidenceOut, DeliberationConfigIn, ConsensusOut, AmendmentCreate, AmendmentReviewIn, AmendmentOut, MinorityReportCreate, MinorityReportOut, ConflictAssessmentCreate, ConflictResolutionIn, ConflictAssessmentOut, OutreachCycleCreate, OutreachCycleOut, DecisionRecordCreate, DecisionRecordOut, ImplementationPlanCreate, ImplementationPlanOut, MilestoneCreate, MilestoneUpdate, MilestoneOut, OutcomeMetricCreate, OutcomeMetricOut, PublicAuditCreate, PublicAuditOut, LifecycleReviewCreate, LifecycleReviewOut
 from .security import hash_password, verify_password, create_access_token
 from .deps import get_current_user, require_admin
@@ -463,3 +463,34 @@ def create_lifecycle_review(proposal_id: int, payload: LifecycleReviewCreate, db
 def list_lifecycle_reviews(proposal_id: int, db: Session = Depends(get_db)):
     _proposal_or_404(db, proposal_id)
     return db.scalars(select(LifecycleReview).where(LifecycleReview.proposal_id == proposal_id).order_by(LifecycleReview.id)).all()
+
+
+# Phase D — privacy export and audit-chain verification
+@router.get("/auth/export")
+def export_my_data(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    proposals = db.scalars(select(Proposal).where(Proposal.created_by == user.id)).all()
+    votes = db.scalars(select(Vote).where(Vote.user_id == user.id)).all()
+    comments = db.scalars(select(Comment).where(Comment.user_id == user.id)).all()
+    return {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "account": {"id": user.id, "name": user.name, "email": user.email, "created_at": user.created_at},
+        "proposals": [{"id": p.id, "title": p.title, "description": p.description,
+                       "category": p.category, "status": p.status, "created_at": p.created_at} for p in proposals],
+        "votes": [{"proposal_id": v.proposal_id, "choice": v.choice, "created_at": v.created_at,
+                   "updated_at": v.updated_at} for v in votes],
+        "comments": [{"id": x.id, "proposal_id": x.proposal_id, "body": x.body,
+                      "created_at": x.created_at} for x in comments],
+    }
+
+@router.get("/admin/audit-integrity")
+def verify_audit_integrity(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    import hashlib, json
+    records = db.scalars(select(SecurityAuditLog).order_by(SecurityAuditLog.id)).all()
+    previous_hash = "0" * 64
+    for record in records:
+        canonical = json.dumps(record.record_json, sort_keys=True, separators=(",", ":"))
+        expected = hashlib.sha256((previous_hash + canonical).encode("utf-8")).hexdigest()
+        if record.previous_hash != previous_hash or record.record_hash != expected:
+            return {"valid": False, "checked_records": record.id, "failed_record_id": record.id}
+        previous_hash = record.record_hash
+    return {"valid": True, "checked_records": len(records), "head_hash": previous_hash}
