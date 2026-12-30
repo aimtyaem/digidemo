@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -22,9 +22,42 @@ class Proposal(Base):
     description: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(60), index=True)
     status: Mapped[str] = mapped_column(String(20), default="open", index=True)
+    workflow_stage: Mapped[str] = mapped_column(String(40), default="intake", index=True)
+    workflow_version: Mapped[int] = mapped_column(Integer, default=1)
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     author = relationship("User")
+    workflow_events = relationship("WorkflowEvent", back_populates="proposal", order_by="WorkflowEvent.id")
+    evidence_records = relationship("EvidenceRecord", back_populates="proposal", order_by="EvidenceRecord.id")
+
+class WorkflowEvent(Base):
+    __tablename__ = "workflow_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    from_stage: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    to_stage: Mapped[str] = mapped_column(String(40))
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    reason: Mapped[str] = mapped_column(Text)
+    version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    proposal = relationship("Proposal", back_populates="workflow_events")
+    actor = relationship("User")
+
+class EvidenceRecord(Base):
+    __tablename__ = "evidence_records"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    submitted_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    title: Mapped[str] = mapped_column(String(180))
+    source_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    publisher: Mapped[str | None] = mapped_column(String(180), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    claim: Mapped[str] = mapped_column(Text)
+    limitations: Mapped[str] = mapped_column(Text, default="")
+    metadata_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    proposal = relationship("Proposal", back_populates="evidence_records")
+    submitter = relationship("User")
 
 class Vote(Base):
     __tablename__ = "votes"
