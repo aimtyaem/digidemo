@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
@@ -30,12 +30,51 @@ class ProposalCreate(BaseModel):
 class ProposalStatusUpdate(BaseModel):
     status: str = Field(pattern="^(open|under_review|closed|implemented)$")
 
+class WorkflowTransitionIn(BaseModel):
+    to_stage: str = Field(min_length=3, max_length=40)
+    reason: str = Field(min_length=10, max_length=2000)
+
+class WorkflowEventOut(BaseModel):
+    id: int
+    from_stage: str | None
+    to_stage: str
+    actor_id: int
+    reason: str
+    version: int
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
+class EvidenceCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=180)
+    source_url: HttpUrl | None = None
+    publisher: str | None = Field(default=None, max_length=180)
+    published_at: datetime | None = None
+    claim: str = Field(min_length=10, max_length=10000)
+    limitations: str = Field(default="", max_length=5000)
+    metadata: dict = Field(default_factory=dict)
+
+class EvidenceOut(BaseModel):
+    id: int
+    proposal_id: int
+    submitted_by: int
+    title: str
+    source_url: str | None
+    publisher: str | None
+    published_at: datetime | None
+    claim: str
+    limitations: str
+    metadata_json: dict
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
+
 class ProposalOut(BaseModel):
     id: int
     title: str
     description: str
     category: str
     status: str
+    workflow_stage: str
+    workflow_version: int
     created_by: int
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
