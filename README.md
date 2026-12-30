@@ -98,3 +98,26 @@ Phase A supplies lifecycle persistence and controlled transitions; it does not y
 - Prompt ID: `DD-CIVIC-PLATFORM`
 - Version: `1.3`
 - Change: Phase A workflow engine foundations and tests.
+
+
+## Phase B — Deliberation and Decision Support
+
+Phase B backend foundations are implemented. The proposal record stores configurable minimum-participant quorum and high/medium consensus thresholds. Administrators configure them per proposal; defaults are 1 participant, 0.80 high, and 0.50 medium.
+
+The public consensus endpoint is GET /api/proposals/{id}/consensus. It returns support, oppose, abstain, total participants, decisive votes, quorum status, support/opposition ratios, leading position, indicator, thresholds, formula, abstention policy, and limitations. Formula: consensus_indicator = max(support, oppose) / (support + oppose). Abstentions count toward minimum-participant quorum but are excluded from the decisive-vote denominator. The leading position is separate, so high consensus can mean strong support or strong opposition. Without quorum the band is insufficient_quorum; with quorum but no decisive votes it is no_decisive_votes. Otherwise thresholds classify high, medium, or low. This is descriptive, not a legitimacy score or binding decision; quorum is an absolute participant count because no verified eligible-population denominator exists.
+
+Authenticated participants can submit versioned amendments and minority reports. Amendment records preserve each submitted version and review history. Administrators accept/reject amendments with a reason; acceptance updates proposal content and increments content_version. Reviewed amendments cannot be reviewed twice. Minority reports remain separately available and do not alter the consensus calculation.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| PATCH | /api/admin/proposals/{id}/deliberation-config | Admin | Configure quorum and thresholds |
+| GET | /api/proposals/{id}/consensus | Public | Transparent consensus result |
+| POST | /api/proposals/{id}/amendments | Authenticated | Submit amendment version |
+| GET | /api/proposals/{id}/amendments | Public | Read amendment history |
+| POST | /api/admin/proposals/{id}/amendments/{amendment_id}/review | Admin | Accept/reject with reason |
+| POST | /api/proposals/{id}/minority-reports | Authenticated | Submit minority report |
+| GET | /api/proposals/{id}/minority-reports | Public | Read minority reports |
+
+The startup compatibility check also adds Phase B proposal fields to existing databases. For production, replace startup ALTER compatibility logic with versioned Alembic migrations. The old governance-boundary section above should be read together with this Phase B addendum: consensus, amendments, and minority-report APIs now exist; conflict mediation, outreach-cycle controls, execution monitoring, and public audit remain future work.
+
+- Prompt asset version: 1.4 — Phase B deliberation and decision-support backend.
