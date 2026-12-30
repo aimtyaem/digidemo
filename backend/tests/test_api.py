@@ -329,3 +329,47 @@ def test_phase_c_decision_and_implementation_authorization_guards():
         "authority_basis": "Authority basis to be confirmed by the relevant office."
     })
     assert premature.status_code == 409
+
+
+def test_phase_d_readiness_security_headers_and_private_export():
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+    assert response.headers.get("x-content-type-options") == "nosniff"
+    assert response.headers.get("x-request-id")
+
+    account = register_user()
+    headers = auth(account)
+    proposal = create_proposal(headers)
+    exported = client.get("/api/auth/export", headers=headers)
+    assert exported.status_code == 200
+    data = exported.json()
+    assert data["account"]["email"] == account["user"]["email"]
+    assert any(item["id"] == proposal["id"] for item in data["proposals"])
+    assert "password_hash" not in data["account"]
+
+
+def test_phase_d_admin_audit_chain_verification():
+    account = register_user()
+    headers = auth(account)
+    proposal = create_proposal(headers)
+    make_admin(account["user"]["id"])
+    # Admin write is recorded by the security audit middleware.
+    response = client.post(f"/api/admin/proposals/{proposal['id']}/workflow/transitions",
+        headers=headers, json={"to_stage": "scope_review", "reason": "Start the documented scope review."})
+    assert response.status_code == 201
+    integrity = client.get("/api/admin/audit-integrity", headers=headers)
+    assert integrity.status_code == 200
+    assert integrity.json()["valid"] is True
+    assert integrity.json()["checked_records"] >= 1
+
+
+def test_phase_d_production_configuration_rejects_unsafe_defaults():
+    from pydantic import ValidationError
+    from app.config import Settings
+    try:
+        Settings(environment="production", database_url="sqlite:///./prod.db",
+                 jwt_secret="development-only-change-me", cors_origins="*")
+        assert False, "unsafe production settings must be rejected"
+    except ValidationError:
+        pass
