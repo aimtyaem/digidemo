@@ -132,3 +132,37 @@ All decision, implementation, metric, audit, and lifecycle write endpoints requi
 See [the Phase C governance specification](docs/civic-governance-workflow.md#6-phase-c--execution-and-accountability) for endpoint details and lifecycle rules.
 
 - Prompt asset version: 1.5 — Phase C execution and accountability backend.
+
+
+## Phase D — Production Readiness and Governance Assurance
+
+Phase D adds production configuration validation, request/security headers, trusted-host support, production API-docs shutdown, database readiness, privacy export, append-only application-level admin audit logging with SHA-256 chain verification, Alembic migrations, Docker startup migrations, CI migration validation and container build, plus an English/Arabic language switch and initial accessibility improvements.
+
+### Migrations and startup
+
+The API no longer mutates the schema during import. Run migrations before starting the service:
+
+```bash
+cd backend
+alembic upgrade head
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+The Docker image runs `alembic upgrade head` before Uvicorn. Existing MVP tables are preserved by the non-destructive baseline migration. Back up production databases before upgrades.
+
+### Security and privacy endpoints
+
+- `GET /ready` checks database connectivity; `/health` remains the liveness endpoint.
+- `GET /api/auth/export` exports the authenticated user's profile, created proposals, votes, and comments.
+- Mutating `/api/admin/*` requests append application-level audit records. `GET /api/admin/audit-integrity` verifies the hash chain and requires admin access.
+- Production rejects weak/default JWT secrets, wildcard CORS, and SQLite. Set `ENVIRONMENT=production`, `JWT_SECRET` (unique, 32+ characters), `DATABASE_URL` for PostgreSQL, exact `CORS_ORIGINS`, and `TRUSTED_HOSTS`.
+
+The hash chain is tamper-evident, not immutable against a database owner. For stronger assurance, forward logs to independently administered append-only/WORM storage and serialize concurrent writers. Rate limiting, bot controls, account verification/recovery, retention/deletion workflows, backups/restore drills, and independent penetration testing remain release requirements.
+
+### Accessibility and language
+
+Civic Hub includes an English/Arabic language selector and RTL layout, keyboard skip link, focus indicators, and accessible labels for key controls. This is an initial bilingual foundation, not complete Arabic localization or WCAG conformance. Proposal cards, dialogs, and validation messages still need localization and a full WCAG 2.2 AA audit.
+
+See [Phase D Production Readiness and Governance Assurance](docs/phase-d-production-readiness.md).
+
+- Prompt asset version: 1.6 — Phase D production-readiness foundations.
