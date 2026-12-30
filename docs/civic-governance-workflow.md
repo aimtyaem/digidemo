@@ -1,84 +1,78 @@
 # Civic Decision Workflow — Governance Specification
 
 **Project:** Digital Democracy / Civic Hub  
-**Workflow version:** 1.0  
-**Status:** Proposed governance workflow; not yet implemented as an automated state machine.
+**Workflow version:** 1.1  
+**Status:** Phase A and Phase B backend foundations implemented; later governance stages remain planned.
 
-This specification translates the supplied workflow diagram into an auditable process for community proposals. It extends the current advisory consultation MVP without representing it as an election system or claiming that the workflow is already enforced by the application.
+This specification translates the supplied workflow diagram into an auditable process for community proposals. The application remains an advisory civic-participation system, not an election system.
 
 ## 1. End-to-end lifecycle
 
-### Intake — issue submission
-Accept submissions from Civic Hub, the studio feed, or approved RSS/API integrations. Create a case record with a stable case ID, category, language, geographic scope, source, timestamps, and duplicate-detection links.
+### Intake and scope
+Accept proposals from Civic Hub and approved integrations. Assign stable case IDs and capture category, language, geography, source, timestamps, and duplicate links. Review scope, affected groups, requested action, decision owner, measurable objectives, baseline, indicators, time horizon, and verification method. Incomplete cases return for revision or are parked with a reason and reopening criteria.
 
-**Q0A — complete scope?** Check that the problem, affected area, beneficiaries, requested action, and decision owner are clear. If not, return for scope revision and preliminary consultation. Limit this loop to two iterations; after that, archive/park with a reason and reopening criteria.
+### Integrity, anti-Sybil, and compliance
+Check duplicate/coordinated submissions, suspicious activity, spam, conflicts of interest, privacy exposure, harmful content, and participation rules. Risk signals are not proof of misconduct. Flagged cases require human review and an appeal path; preserve reasons and reviewer history.
 
-**Q0B — civic measurability rubric?** Confirm measurable objectives, baseline, indicators, time horizon, and verification method. If these are missing, return for clarification or park the case with the limitation documented.
-
-### Q0.5 — integrity, anti-Sybil, and compliance gate
-Check duplicate/coordinated submissions, suspicious account activity, spam, conflicts of interest, privacy exposure, harmful content, and applicable participation rules. Automated risk scores are signals, not proof of misconduct. Verified cases proceed; flagged cases enter an audit/quarantine queue with a human appeal path; rejected cases retain a reason, reviewer, timestamp, and reopening route. A flag is not a final rejection.
-
-### Q1 — evidence quality and representation
-Assess provenance, recency, relevance, methodology, uncertainty, geographic coverage, and representation of affected groups. Record supporting and conflicting evidence. If evidence is insufficient, proceed only with a documented limitation or park the case; never convert missing evidence into a positive finding.
+### Evidence quality and representation
+Assess provenance, recency, relevance, methodology, uncertainty, geographic coverage, and representation of affected groups. Preserve supporting and conflicting evidence and disclose limitations.
 
 ### Q2 — consensus analysis
-Summarize support, opposition, abstention, participation/quorum, stakeholder representation, evidence strength, and confidence/uncertainty where data supports it. The diagram specifies three routing bands:
-- High consensus: r ≥ 0.80 and quorum met → Q3 decision-readiness checks and minority report.
-- Intermediate consensus: 0.50 ≤ r < 0.80 → Q2.5 structured deliberation and versioned amendments.
-- Low consensus or high dissent: r < 0.50 or high dissent → polarization routing and conflict-type assessment.
+The Phase B API publishes support, opposition, abstention, total participation, decisive votes, quorum status, support/opposition ratios, leading position, consensus indicator, thresholds, formula, and limitations.
 
-Here, r is a configurable consensus indicator that the project must define and validate. Publish its formula, denominator, quorum rule, and limitations before using it. It is not a universal measure of legitimacy, and minority views must not be hidden behind one score.
+**Configured defaults:** minimum participants = 1; high threshold = 0.80; medium threshold = 0.50. Administrators can configure these per proposal.
 
-### Q2.5 — structured deliberation
-For intermediate consensus, open a time-bounded deliberation round. Publish amendments as versioned changes, preserve earlier versions, record reasons, and allow comparison with the original proposal. Re-run evidence and consensus checks after material amendments.
+**Formula:** consensus_indicator = max(support, oppose) / (support + oppose).
 
-### Polarization routing
-Classify the disagreement before selecting an intervention. Value/identity conflicts route to a citizen assembly, facilitated mediation, or inclusive forum. Factual uncertainty routes to targeted outreach, surveys, local forums, and open data. Limit targeted outreach to two cycles; record participation gaps and do not treat non-response as agreement.
+- Abstentions count toward the minimum-participant quorum.
+- Abstentions are excluded from the support/opposition denominator.
+- The leading position is reported separately, so a high indicator can mean strong support or strong opposition.
+- If quorum is not met, the band is insufficient_quorum.
+- If there are no decisive votes after quorum, the band is no_decisive_votes.
+- Otherwise: high when indicator ≥ high threshold; medium when indicator ≥ medium threshold; low otherwise.
 
-### Q3 — decision readiness
-Check that scope and measurable objectives are complete; evidence and limitations are disclosed; quorum and consensus calculations are reproducible; minority reports and material objections are attached; integrity flags/conflicts are resolved or disclosed; and the proposed action is within the responsible body's authority. Decision branches: adopt, pilot, budget, or no action. Record the decision-maker, rationale, conditions, and review date. Consultation remains advisory unless a separate lawful process makes it binding.
+This is a descriptive consultation signal, not a measure of legitimacy, population representativeness, or a binding decision. The current MVP has no verified eligible-population denominator, so quorum is an absolute participant count rather than a percentage of eligible citizens.
 
-### Q4 — execution and outcome monitoring
-For adopted or piloted actions, publish an implementation plan with owner, milestones, budget where applicable, baseline, outcome indicators, targets, and reporting cadence. Track delivery and outcomes separately: completed activity is not proof of impact. Conduct a public audit and impact review, then choose continue/scale, amend scope, or sunset. Recommendations and minority reports feed the public record and next review cycle.
+### Q2.5 — structured deliberation and amendments
+Authenticated participants can submit proposed amendments. Each submission receives a sequential amendment version and preserves the proposed title, description, change summary, proposer, status, and review record. An administrator can accept or reject it with a reason. Acceptance updates the proposal text and increments its content version; earlier amendment records remain available. A reviewed amendment cannot be reviewed again.
 
-## 2. Required case record
+### Minority reports
+Authenticated participants can submit a minority report with a position and rationale. Reports are retained separately from the majority indicator and listed for public consultation. This prevents a single aggregate score from erasing material dissent.
 
-Retain an append-only event history containing case ID, stage, status, version, timestamps, source, category, language, geographic scope, duplicate links, gate results, integrity flags and appeals, evidence provenance and limitations, consultation rules and counts, quorum and consensus formula, amendments/version diffs, deliberation/outreach activities, decision branch and rationale, minority report, responsible owner, implementation milestones, audit findings, and final continue/amend/scale/sunset outcome.
+### Polarization routing and Q3/Q4
+The diagram's conflict classification, outreach cycles, decision-readiness checks, execution monitoring, public audit, and continue/amend/scale/sunset loop remain later implementation work. Consensus and minority reports provide inputs, not automatic decisions.
 
-Use pseudonymous public identifiers where possible. Restrict personal data and sensitive moderation evidence; transparency does not require exposing participant identities or private reports.
+## 2. Phase B API
 
-## 3. Suggested application stages
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| PATCH | /api/admin/proposals/{id}/deliberation-config | Admin | Configure minimum quorum and thresholds |
+| GET | /api/proposals/{id}/consensus | Public | Return transparent consensus calculation |
+| POST | /api/proposals/{id}/amendments | Authenticated | Submit a versioned amendment |
+| GET | /api/proposals/{id}/amendments | Public | List amendment history |
+| POST | /api/admin/proposals/{id}/amendments/{amendment_id}/review | Admin | Accept/reject amendment with reason |
+| POST | /api/proposals/{id}/minority-reports | Authenticated | Submit a minority report |
+| GET | /api/proposals/{id}/minority-reports | Public | List minority reports |
 
-The MVP's existing statuses (open, under_review, closed, implemented) are too coarse for this workflow. Preserve them for compatibility while introducing a separate workflow-stage field and controlled transition service.
+All proposal-specific routes first verify that the proposal exists. Admin-only configuration and review operations use the existing administrator dependency. Citizen registration cannot assign an administrator role.
 
-Suggested stages: intake; scope_review; measurability_review; integrity_review; evidence_review; consensus_analysis; structured_deliberation; polarization_routing; decision_readiness; decision_recorded; execution_monitoring; public_audit; scope_revision; archived.
+## 3. Required case record
 
-A transition requires an authorized actor, valid prior stage, reason, and required checklist/evidence. Rejected, quarantined, parked, and sunset outcomes should be recorded with reasons rather than destructive deletion.
+Retain workflow events, evidence provenance and limitations, consultation counts, quorum settings, consensus formula and results, amendment versions and review reasons, minority reports, and later decision/implementation records. Public transparency must not expose private participant identities or sensitive moderation evidence.
 
 ## 4. Implementation plan
 
-**Phase A — foundations:** workflow stage/version fields; append-only workflow event table; evidence and amendment records; server-side transition validation and role permissions; tests for valid/invalid transitions.
-
-**Phase B — deliberation and decision support:** configurable quorum and consensus rules; publish formula and inputs; minority reports; deliberation rounds and amendment history; conflict routing and outreach-cycle limits.
-
-**Phase C — execution and accountability:** action plans, owners, milestones, outcome indicators, public audit summaries, continue/amend/scale/sunset decisions, privacy-aware timelines and audit exports.
-
-**Phase D — production safeguards:** database migrations; authorization review; rate limiting and abuse monitoring; retention controls and backups; independent security/privacy review; accessibility and multilingual intake testing; explicit separation from election-grade or legally binding voting.
+- **Phase A — foundations:** lifecycle fields, workflow events, evidence records, controlled transitions, authorization, tests. Implemented.
+- **Phase B — deliberation and decision support:** configurable quorum, transparent consensus, minority reports, versioned amendments, tests. Backend foundations implemented.
+- **Phase C — execution and accountability:** conflict routing, outreach-cycle controls, action plans, owners, milestones, outcome indicators, public audits, and continue/amend/scale/sunset decisions.
+- **Phase D — production safeguards:** versioned database migrations, authorization review, rate limiting, abuse monitoring, retention controls, backups, independent security/privacy review, accessibility, and multilingual testing.
 
 ## 5. Minimum acceptance criteria
 
-- Every case receives a stable ID and traceable current stage.
-- Scope and measurability gates cannot be bypassed without an authorized, reasoned override.
-- Integrity flags enter a reviewable quarantine/appeal path; a flag alone does not establish wrongdoing.
-- Evidence preserves provenance, limitations, and conflicting findings.
-- Consensus outputs expose inputs, quorum, formula, uncertainty, and minority positions.
-- Amendments are versioned and prior versions remain inspectable.
-- Deliberation/outreach limits are enforced and visible.
-- Decision records identify branch, rationale, responsible actor, and conditions.
-- Monitoring distinguishes outputs from outcomes and feeds a public audit.
-- Continue, amend, scale, sunset, and archive outcomes preserve reasons and reopening criteria.
-- Public views do not expose private participant or moderation data.
-
-## 6. Current implementation boundary
-
-The current Civic Hub provides registration/login, proposal submission, support/oppose/abstain responses, aggregate results, comments, and admin status changes. This document is the target process specification. The additional gates, evidence register, consensus routing, deliberation, appeals, execution monitoring, and audit trail require implementation and tests before they can be described as active platform capabilities.
+- Consensus output exposes all counts, denominators, quorum, formula, thresholds, leading position, and limitations.
+- Abstentions are handled consistently and documented.
+- Threshold configuration is admin-only and validates high threshold greater than medium threshold.
+- Amendment submissions are versioned and prior records remain inspectable.
+- Only administrators can accept/reject amendments; decisions require reasons and cannot be repeated.
+- Minority reports remain separately accessible and are not collapsed into the consensus score.
+- Consultation remains advisory; no automatic or legally binding decision is inferred from the indicator.
