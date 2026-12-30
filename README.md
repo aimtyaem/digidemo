@@ -121,3 +121,14 @@ Authenticated participants can submit versioned amendments and minority reports.
 The startup compatibility check also adds Phase B proposal fields to existing databases. For production, replace startup ALTER compatibility logic with versioned Alembic migrations. The old governance-boundary section above should be read together with this Phase B addendum: consensus, amendments, and minority-report APIs now exist; conflict mediation, outreach-cycle controls, execution monitoring, and public audit remain future work.
 
 - Prompt asset version: 1.4 — Phase B deliberation and decision-support backend.
+
+
+## Phase C — Execution and Accountability
+
+Phase C backend foundations are available on the feature branch. Admin-only endpoints support conflict classification and mediation resolution; targeted outreach is recorded in a maximum of two cycles per proposal; formal decisions capture outcome, rationale, responsible authority, authority basis, and conditions. Implementation plans link to an eligible decision and record owners, organization, budget/currency, funding source, and dates. Milestones track deliverables and status. Outcome metrics preserve baseline, target, current value, unit, source, and measurement date. Public audit records are visible through the public endpoint only when marked published. Lifecycle reviews record continue, amend, scale, or sunset; when performed at public_audit, the workflow routes continue/scale to execution_monitoring, amend to scope_revision, and sunset to archived.
+
+All decision, implementation, metric, audit, and lifecycle write endpoints require an administrator. A decision can only be recorded at decision_readiness; implementation plans require an adopt, pilot, or budget decision. These records are governance workflow data, not proof of legal authority, appropriated funding, completed delivery, or independent audit. The named responsible authority and authority basis require real-world verification.
+
+See [the Phase C governance specification](docs/civic-governance-workflow.md#6-phase-c--execution-and-accountability) for endpoint details and lifecycle rules.
+
+- Prompt asset version: 1.5 — Phase C execution and accountability backend.
