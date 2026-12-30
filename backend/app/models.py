@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON
+from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON, Float
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -24,11 +24,17 @@ class Proposal(Base):
     status: Mapped[str] = mapped_column(String(20), default="open", index=True)
     workflow_stage: Mapped[str] = mapped_column(String(40), default="intake", index=True)
     workflow_version: Mapped[int] = mapped_column(Integer, default=1)
+    content_version: Mapped[int] = mapped_column(Integer, default=1)
+    quorum_minimum: Mapped[int] = mapped_column(Integer, default=1)
+    consensus_high_threshold: Mapped[float] = mapped_column(Float, default=0.8)
+    consensus_medium_threshold: Mapped[float] = mapped_column(Float, default=0.5)
     created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     author = relationship("User")
     workflow_events = relationship("WorkflowEvent", back_populates="proposal", order_by="WorkflowEvent.id")
     evidence_records = relationship("EvidenceRecord", back_populates="proposal", order_by="EvidenceRecord.id")
+    amendments = relationship("Amendment", back_populates="proposal", order_by="Amendment.version")
+    minority_reports = relationship("MinorityReport", back_populates="proposal", order_by="MinorityReport.id")
 
 class WorkflowEvent(Base):
     __tablename__ = "workflow_events"
@@ -58,6 +64,35 @@ class EvidenceRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     proposal = relationship("Proposal", back_populates="evidence_records")
     submitter = relationship("User")
+
+class Amendment(Base):
+    __tablename__ = "amendments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    proposed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    version: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(String(180))
+    description: Mapped[str] = mapped_column(Text)
+    change_summary: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default="proposed", index=True)
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    proposal = relationship("Proposal", back_populates="amendments")
+    proposer = relationship("User", foreign_keys=[proposed_by])
+    reviewer = relationship("User", foreign_keys=[reviewed_by])
+
+class MinorityReport(Base):
+    __tablename__ = "minority_reports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    submitted_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    position: Mapped[str] = mapped_column(String(20))
+    rationale: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    proposal = relationship("Proposal", back_populates="minority_reports")
+    author = relationship("User")
 
 class Vote(Base):
     __tablename__ = "votes"
