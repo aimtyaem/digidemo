@@ -5,11 +5,12 @@ This branch adds a civic-participation portal to the existing Digital Democracy 
 ## What changed
 
 - Added `civic.html`: responsive proposal feed, search/category/status filters, registration/login, proposal submission, voting, result breakdown, and comments.
-- Added a FastAPI service under `backend/` with SQLAlchemy models for users, proposals, votes, and comments.
+- Added a FastAPI service under `backend/` with SQLAlchemy models for users, proposals, votes, comments, workflow events, and evidence records.
 - Added PostgreSQL-backed local deployment using Docker Compose; SQLite remains the default for lightweight development/tests.
-- Added a Civic Hub link to the existing `index.html` sidebar. The existing UI is not replaced.
-- Added a GitHub Actions backend test workflow.
-- Added [Civic Decision Workflow — Governance Specification](docs/civic-governance-workflow.md), translating the supplied process diagram into lifecycle gates, routing, audit requirements, acceptance criteria, and phased implementation work. This is a target specification, not a claim that all workflow stages are implemented.
+- Added a Civic Hub link to the existing `index.html` sidebar.
+- Added GitHub Actions backend tests.
+- Added the diagram-driven [Civic Decision Workflow specification](docs/civic-governance-workflow.md).
+- Implemented Phase A foundations: lifecycle stage/version fields, append-only workflow transition events, evidence records, validated transition routes, admin authorization, and automated tests.
 
 ## Architecture
 
@@ -25,7 +26,7 @@ Existing GitHub Pages UI (index.html + civic.html)
         PostgreSQL (Docker)
 ```
 
-The GitHub Pages site is static. It cannot host the Python API or a persistent database. Deploy the API and PostgreSQL separately, then open Civic Hub → API service URL and save the public HTTPS API base URL. The API URL is stored in the browser's local storage.
+GitHub Pages is static and cannot host the Python API or persistent database. Deploy the API and PostgreSQL separately, then configure the public HTTPS API base URL in Civic Hub.
 
 ## Run locally
 
@@ -38,21 +39,25 @@ export JWT_SECRET='use-a-long-random-secret'
 docker compose up --build
 ```
 
-3. API health: `http://localhost:8000/health`
-4. API documentation: `http://localhost:8000/docs`
-5. Serve the static frontend locally (for example, `python -m http.server 5173` from the repository root), then open `http://localhost:5173` and select Civic Hub.
+3. API health: `http://localhost:8000/health`; API docs: `http://localhost:8000/docs`.
+4. Serve the static frontend locally (for example, `python -m http.server 5173`) and open `http://localhost:5173`.
 
-For a SQLite-only backend:
+For SQLite-only development: install `backend/requirements.txt` and run `uvicorn app.main:app --reload` from `backend/`.
 
-```bash
-cd backend
-python -m venv .venv
-# activate the virtual environment
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+## Phase A workflow API
 
-## API endpoints
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/proposals/{id}/workflow` | Public | Read append-only lifecycle history |
+| POST | `/api/admin/proposals/{id}/workflow/transitions` | Admin | Request a validated stage transition with reason |
+| GET | `/api/proposals/{id}/evidence` | Public | List evidence metadata and claims |
+| POST | `/api/proposals/{id}/evidence` | Authenticated | Submit a source, claim, and limitations |
+
+A proposal starts at `intake`, version 1, with an initial event. Admin transitions must follow the explicit directed transition map and include a reason. Each successful transition increments the version and records actor, from/to stages, reason, and timestamp. Invalid transitions return 409; non-admin transition attempts return 403. Evidence submissions are attributed to the authenticated submitter and are blocked for archived cases.
+
+The startup compatibility check adds `workflow_stage` and `workflow_version` columns to an existing `proposals` table when absent. New workflow/evidence tables are created through SQLAlchemy metadata. For larger production schema evolution, move this compatibility step into versioned Alembic migrations before deployment.
+
+## Existing API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -60,37 +65,36 @@ uvicorn app.main:app --reload
 | POST | `/api/auth/login` | Authenticate |
 | GET | `/api/auth/me` | Current account |
 | GET | `/api/proposals` | List/filter proposals |
-| POST | `/api/proposals` | Create proposal (authenticated) |
+| POST | `/api/proposals` | Create proposal |
 | GET | `/api/proposals/{id}` | Proposal details |
-| POST | `/api/proposals/{id}/votes` | Cast/update one consultation response |
+| POST | `/api/proposals/{id}/votes` | Cast/update consultation response |
 | GET | `/api/proposals/{id}/results` | Aggregated counts and percentages |
 | GET/POST | `/api/proposals/{id}/comments` | Discussion |
 | PATCH | `/api/admin/proposals/{id}/status` | Admin moderation/status update |
 
-## Roles and data integrity
+## Roles, audit, and data integrity
 
-- New registrations receive the `citizen` role. The application never accepts a role from the public registration payload.
-- Only an administrator can change proposal status. Promote an account manually through a protected database administration process; never expose a public role-edit endpoint.
-- A database unique constraint permits one vote record per account and proposal. The authenticated user can change their response while the proposal is open.
-- Closed/under-review/implemented proposals reject new votes.
-- Passwords are hashed with Argon2; API tokens are short-lived JWT bearer tokens.
+- Public registration always creates a `citizen`; clients cannot self-assign roles.
+- Workflow transitions and proposal status changes require the administrator role.
+- Workflow history is append-only through the API; no update/delete endpoint is provided.
+- Each evidence record stores submitter, source URL, publisher/date where available, claim, limitations, metadata, and creation time.
+- A database unique constraint permits one vote record per account and proposal; users may update their response while voting is open.
+- Passwords use Argon2 hashing and API tokens are short-lived JWT bearer tokens.
 
-## Governance workflow status
+## Governance boundary
 
-The current MVP supports proposal intake, basic account authentication, consultation responses, aggregate results, discussion, and admin status changes. The diagram's additional scope/measurability gates, integrity review and appeals, evidence register, consensus routing, deliberation, minority reports, execution monitoring, and public audit are specified as future work in the governance document. Implement these incrementally with database migrations and tests before presenting them as live features.
+Phase A supplies lifecycle persistence and controlled transitions; it does not yet automate scope/measurability scoring, anti-Sybil decisions, evidence quality grading, consensus calculation, deliberation facilitation, minority reports, execution monitoring, or public audits. Those remain later phases. Consultation is advisory, not election-grade or legally binding voting.
 
-## Production checklist — required before public launch
+## Production checklist
 
-- Deploy API behind HTTPS and configure exact CORS origins (no wildcard).
-- Set a cryptographically random JWT secret and strong database credentials using the host's secret manager.
-- Add Alembic migrations, database backups, rate limiting, email verification, password reset, moderation/reporting, and immutable security/audit events.
-- Review privacy notice, data retention, consent, accessibility, and local legal obligations.
-- Conduct independent application-security and threat-model reviews.
-- Do not describe this advisory consultation feature as a secure national election or legally binding e-voting system. It does not implement ballot secrecy, voter-roll eligibility assurance, coercion resistance, end-to-end verifiability, or independent election certification.
+- Deploy behind HTTPS with exact CORS origins and strong secrets.
+- Adopt versioned Alembic migrations, backups, rate limiting, email verification, password reset, retention controls, and monitoring.
+- Review privacy, accessibility, moderation appeals, and local legal obligations.
+- Conduct independent security and threat-model reviews.
+- Do not describe this advisory consultation feature as a secure national election or legally binding e-voting system.
 
 ## Prompt asset metadata
 
 - Prompt ID: `DD-CIVIC-PLATFORM`
-- Version: `1.2`
-- Change: preserve existing design, add a civic portal, and document the diagram-driven governance lifecycle as a phased implementation target.
-- QC: automated API tests run in GitHub Actions; browser/API integration must be tested against a deployed API before production.
+- Version: `1.3`
+- Change: Phase A workflow engine foundations and tests.
