@@ -1,9 +1,10 @@
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import select, func
 from .database import get_db
-from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord
-from .schemas import UserCreate, LoginIn, TokenOut, UserOut, ProposalCreate, ProposalOut, VoteCreate, VoteOut, ResultsOut, CommentCreate, CommentOut, ProposalStatusUpdate, WorkflowTransitionIn, WorkflowEventOut, EvidenceCreate, EvidenceOut
+from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord, Amendment, MinorityReport
+from .schemas import UserCreate, LoginIn, TokenOut, UserOut, ProposalCreate, ProposalOut, VoteCreate, VoteOut, ResultsOut, CommentCreate, CommentOut, ProposalStatusUpdate, WorkflowTransitionIn, WorkflowEventOut, EvidenceCreate, EvidenceOut, DeliberationConfigIn, ConsensusOut, AmendmentCreate, AmendmentReviewIn, AmendmentOut, MinorityReportCreate, MinorityReportOut
 from .security import hash_password, verify_password, create_access_token
 from .deps import get_current_user, require_admin
 
@@ -37,6 +38,38 @@ def _proposal_or_404(db: Session, proposal_id: int) -> Proposal:
     if not proposal:
         raise HTTPException(404, "Proposal not found")
     return proposal
+
+def _consensus(proposal: Proposal, counts: dict) -> dict:
+    support, oppose, abstain = (counts.get(k, 0) for k in ("support", "oppose", "abstain"))
+    total = support + oppose + abstain
+    decisive = support + oppose
+    support_ratio = support / decisive if decisive else 0.0
+    oppose_ratio = oppose / decisive if decisive else 0.0
+    indicator = max(support, oppose) / decisive if decisive else 0.0
+    leading = "support" if support > oppose else "oppose" if oppose > support else "tie"
+    quorum_met = total >= proposal.quorum_minimum
+    if not quorum_met:
+        band = "insufficient_quorum"
+    elif decisive == 0:
+        band = "no_decisive_votes"
+    elif indicator >= proposal.consensus_high_threshold:
+        band = "high"
+    elif indicator >= proposal.consensus_medium_threshold:
+        band = "medium"
+    else:
+        band = "low"
+    return {
+        "proposal_id": proposal.id, "total_participants": total, "support": support,
+        "oppose": oppose, "abstain": abstain, "decisive_votes": decisive,
+        "quorum_minimum": proposal.quorum_minimum, "quorum_met": quorum_met,
+        "support_ratio": round(support_ratio, 4), "oppose_ratio": round(oppose_ratio, 4),
+        "consensus_indicator": round(indicator, 4), "leading_position": leading, "band": band,
+        "high_threshold": proposal.consensus_high_threshold,
+        "medium_threshold": proposal.consensus_medium_threshold,
+        "formula": "consensus_indicator = max(support, oppose) / (support + oppose); ratios use decisive votes only.",
+        "abstention_policy": "Abstentions count toward the minimum-participant quorum but are excluded from the support/oppose consensus denominator.",
+        "limitation": "This is a descriptive consultation signal, not a measure of legitimacy or a binding decision. It does not establish the eligible population or representativeness.",
+    }
 
 @router.post("/auth/register", response_model=TokenOut, status_code=201)
 def register(payload: UserCreate, db: Session = Depends(get_db)):
@@ -79,7 +112,8 @@ def list_proposals(q: str | None = None, category: str | None = None, status: st
 def create_proposal(payload: ProposalCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     proposal = Proposal(title=payload.title.strip(), description=payload.description.strip(),
                         category=payload.category.strip(), created_by=user.id,
-                        workflow_stage="intake", workflow_version=1)
+                        workflow_stage="intake", workflow_version=1, content_version=1,
+                        quorum_minimum=1, consensus_high_threshold=0.8, consensus_medium_threshold=0.5)
     db.add(proposal)
     db.flush()
     db.add(WorkflowEvent(proposal_id=proposal.id, from_stage=None, to_stage="intake",
@@ -101,15 +135,14 @@ def workflow_history(proposal_id: int, db: Session = Depends(get_db)):
 def transition_workflow(proposal_id: int, payload: WorkflowTransitionIn,
                         db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     proposal = _proposal_or_404(db, proposal_id)
-    target = payload.to_stage
-    if target not in WORKFLOW_STAGES:
+    if payload.to_stage not in WORKFLOW_STAGES:
         raise HTTPException(422, "Unknown workflow stage")
-    if target not in WORKFLOW_TRANSITIONS.get(proposal.workflow_stage, set()):
-        raise HTTPException(409, f"Transition from {proposal.workflow_stage} to {target} is not allowed")
+    if payload.to_stage not in WORKFLOW_TRANSITIONS.get(proposal.workflow_stage, set()):
+        raise HTTPException(409, f"Transition from {proposal.workflow_stage} to {payload.to_stage} is not allowed")
     old_stage = proposal.workflow_stage
-    proposal.workflow_stage = target
+    proposal.workflow_stage = payload.to_stage
     proposal.workflow_version += 1
-    event = WorkflowEvent(proposal_id=proposal.id, from_stage=old_stage, to_stage=target,
+    event = WorkflowEvent(proposal_id=proposal.id, from_stage=old_stage, to_stage=payload.to_stage,
                           actor_id=admin.id, reason=payload.reason.strip(), version=proposal.workflow_version)
     db.add(event)
     db.commit()
@@ -135,6 +168,82 @@ def add_evidence(proposal_id: int, payload: EvidenceCreate, db: Session = Depend
     db.commit()
     db.refresh(record)
     return record
+
+@router.patch("/admin/proposals/{proposal_id}/deliberation-config", response_model=ProposalOut)
+def update_deliberation_config(proposal_id: int, payload: DeliberationConfigIn,
+                               db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    proposal = _proposal_or_404(db, proposal_id)
+    proposal.quorum_minimum = payload.quorum_minimum
+    proposal.consensus_high_threshold = payload.consensus_high_threshold
+    proposal.consensus_medium_threshold = payload.consensus_medium_threshold
+    db.commit()
+    db.refresh(proposal)
+    return proposal
+
+@router.get("/proposals/{proposal_id}/consensus", response_model=ConsensusOut)
+def consensus_summary(proposal_id: int, db: Session = Depends(get_db)):
+    proposal = _proposal_or_404(db, proposal_id)
+    rows = db.execute(select(Vote.choice, func.count(Vote.id)).where(Vote.proposal_id == proposal_id).group_by(Vote.choice)).all()
+    return _consensus(proposal, dict(rows))
+
+@router.post("/proposals/{proposal_id}/amendments", response_model=AmendmentOut, status_code=201)
+def propose_amendment(proposal_id: int, payload: AmendmentCreate, db: Session = Depends(get_db),
+                      user: User = Depends(get_current_user)):
+    proposal = _proposal_or_404(db, proposal_id)
+    if proposal.workflow_stage == "archived":
+        raise HTTPException(409, "Cannot amend an archived case")
+    latest = db.scalar(select(func.max(Amendment.version)).where(Amendment.proposal_id == proposal_id)) or 0
+    amendment = Amendment(proposal_id=proposal_id, proposed_by=user.id, version=latest + 1,
+                          title=payload.title.strip(), description=payload.description.strip(),
+                          change_summary=payload.change_summary.strip(), status="proposed")
+    db.add(amendment)
+    db.commit()
+    db.refresh(amendment)
+    return amendment
+
+@router.get("/proposals/{proposal_id}/amendments", response_model=list[AmendmentOut])
+def list_amendments(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(Amendment).where(Amendment.proposal_id == proposal_id).order_by(Amendment.version)).all()
+
+@router.post("/admin/proposals/{proposal_id}/amendments/{amendment_id}/review", response_model=AmendmentOut)
+def review_amendment(proposal_id: int, amendment_id: int, payload: AmendmentReviewIn,
+                     db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    proposal = _proposal_or_404(db, proposal_id)
+    amendment = db.scalar(select(Amendment).where(Amendment.id == amendment_id, Amendment.proposal_id == proposal_id))
+    if not amendment:
+        raise HTTPException(404, "Amendment not found")
+    if amendment.status != "proposed":
+        raise HTTPException(409, "Amendment has already been reviewed")
+    if payload.decision == "accepted":
+        proposal.title = amendment.title
+        proposal.description = amendment.description
+        proposal.content_version += 1
+    amendment.status = payload.decision
+    amendment.reviewed_by = admin.id
+    amendment.review_reason = payload.reason.strip()
+    amendment.reviewed_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(amendment)
+    return amendment
+
+@router.post("/proposals/{proposal_id}/minority-reports", response_model=MinorityReportOut, status_code=201)
+def submit_minority_report(proposal_id: int, payload: MinorityReportCreate, db: Session = Depends(get_db),
+                           user: User = Depends(get_current_user)):
+    proposal = _proposal_or_404(db, proposal_id)
+    if proposal.workflow_stage == "archived":
+        raise HTTPException(409, "Cannot submit a report to an archived case")
+    report = MinorityReport(proposal_id=proposal_id, submitted_by=user.id,
+                            position=payload.position, rationale=payload.rationale.strip())
+    db.add(report)
+    db.commit()
+    db.refresh(report)
+    return report
+
+@router.get("/proposals/{proposal_id}/minority-reports", response_model=list[MinorityReportOut])
+def list_minority_reports(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(MinorityReport).where(MinorityReport.proposal_id == proposal_id).order_by(MinorityReport.id)).all()
 
 @router.post("/proposals/{proposal_id}/votes", response_model=VoteOut)
 def cast_vote(proposal_id: int, payload: VoteCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
