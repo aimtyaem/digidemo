@@ -195,3 +195,137 @@ def test_amendment_versions_admin_review_and_minority_report():
     reports = client.get(f"/api/proposals/{pid}/minority-reports")
     assert reports.status_code == 200
     assert len(reports.json()) == 1 and reports.json()[0]["position"] == "oppose"
+
+
+def test_phase_c_conflict_mediation_and_two_outreach_cycles():
+    citizen = register_user()
+    admin = register_user()
+    headers = auth(citizen)
+    proposal = create_proposal(headers)
+    pid = proposal["id"]
+    conflict_payload = {
+        "conflict_type": "factual_uncertainty", "severity": "medium",
+        "summary": "Residents disagree about the measured nighttime illumination levels.",
+        "mediation_required": True
+    }
+    denied = client.post(f"/api/admin/proposals/{pid}/conflicts", headers=headers, json=conflict_payload)
+    assert denied.status_code == 403
+    make_admin(admin["user"]["id"])
+    admin_headers = auth(admin)
+    created = client.post(f"/api/admin/proposals/{pid}/conflicts", headers=admin_headers, json=conflict_payload)
+    assert created.status_code == 201 and created.json()["status"] == "open"
+    conflict_id = created.json()["id"]
+    resolved = client.post(f"/api/admin/proposals/{pid}/conflicts/{conflict_id}/resolve",
+        headers=admin_headers, json={"resolution": "A facilitated review agreed on a shared measurement protocol."})
+    assert resolved.status_code == 200 and resolved.json()["status"] == "resolved"
+
+    cycle_payload = {
+        "target_group": "Residents of the eastern neighborhood",
+        "method": "local_forum",
+        "objective": "Gather feedback from residents who were not represented in the first consultation.",
+        "findings": "Participants requested clearer maintenance responsibilities and a published schedule.",
+        "limitations": "Attendance was voluntary and does not represent all residents."
+    }
+    first = client.post(f"/api/admin/proposals/{pid}/outreach-cycles", headers=admin_headers, json=cycle_payload)
+    second = client.post(f"/api/admin/proposals/{pid}/outreach-cycles", headers=admin_headers, json=cycle_payload)
+    third = client.post(f"/api/admin/proposals/{pid}/outreach-cycles", headers=admin_headers, json=cycle_payload)
+    assert first.status_code == 201 and first.json()["cycle_number"] == 1
+    assert second.status_code == 201 and second.json()["cycle_number"] == 2
+    assert third.status_code == 409
+    assert len(client.get(f"/api/proposals/{pid}/outreach-cycles").json()) == 2
+
+
+def test_phase_c_decision_plan_milestones_metrics_audit_and_lifecycle():
+    citizen = register_user()
+    admin = register_user()
+    headers = auth(citizen)
+    proposal = create_proposal(headers)
+    pid = proposal["id"]
+    make_admin(admin["user"]["id"])
+    admin_headers = auth(admin)
+
+    # Put the case at the explicit decision gate for this focused API test.
+    with SessionLocal() as db:
+        from app.models import Proposal
+        item = db.get(Proposal, pid)
+        item.workflow_stage = "decision_readiness"
+        db.commit()
+
+    decision = client.post(f"/api/admin/proposals/{pid}/decisions", headers=admin_headers, json={
+        "outcome": "pilot",
+        "rationale": "A limited pilot is justified by the consultation and available evidence, subject to public monitoring.",
+        "responsible_authority": "Mansoura Municipal Authority",
+        "authority_basis": "Subject to the authority's verified statutory mandate and budget approval.",
+        "conditions": "Publish procurement and maintenance milestones."
+    })
+    assert decision.status_code == 201
+    decision_id = decision.json()["id"]
+    assert client.get(f"/api/proposals/{pid}").json()["workflow_stage"] == "decision_recorded"
+
+    plan = client.post(f"/api/admin/proposals/{pid}/implementation-plans", headers=admin_headers, json={
+        "decision_id": decision_id, "owner_name": "Project Delivery Lead",
+        "owner_organization": "Municipal Public Works Department",
+        "objective": "Install and evaluate a limited set of energy-efficient street lights.",
+        "budget_amount": 250000, "budget_currency": "EGP", "funding_source": "Approved municipal pilot allocation",
+        "start_date": "2027-01-15T00:00:00Z", "target_date": "2027-06-30T00:00:00Z"
+    })
+    assert plan.status_code == 201
+    plan_id = plan.json()["id"]
+
+    milestone = client.post(f"/api/admin/implementation-plans/{plan_id}/milestones", headers=admin_headers, json={
+        "title": "Complete site survey", "deliverable": "Publish a georeferenced baseline survey and site selection note.",
+        "due_date": "2027-02-15T00:00:00Z"
+    })
+    assert milestone.status_code == 201
+    updated = client.patch(f"/api/admin/milestones/{milestone.json()['id']}", headers=admin_headers, json={
+        "status": "completed", "completion_note": "Survey report published for public review."
+    })
+    assert updated.status_code == 200 and updated.json()["status"] == "completed"
+
+    metric = client.post(f"/api/admin/proposals/{pid}/outcome-metrics", headers=admin_headers, json={
+        "plan_id": plan_id, "name": "Streetlight coverage", "unit": "percent",
+        "baseline_value": 45, "target_value": 80, "current_value": 62,
+        "source": "Published municipal site inspection dataset",
+        "measured_at": "2027-04-01T00:00:00Z"
+    })
+    assert metric.status_code == 201
+    assert client.get(f"/api/proposals/{pid}/outcome-metrics").json()[0]["current_value"] == 62
+
+    audit = client.post(f"/api/admin/proposals/{pid}/public-audits", headers=admin_headers, json={
+        "auditor_name": "Independent Civic Review Panel",
+        "scope": "Review delivery milestones, procurement transparency, and observed coverage.",
+        "findings": "The first milestone is complete and measured coverage is below the final target.",
+        "recommendations": "Publish remaining site-level observations and explain schedule variance.",
+        "evidence_summary": "Review used the site survey, milestone record, and published coverage dataset.",
+        "published": True
+    })
+    assert audit.status_code == 201
+    assert len(client.get(f"/api/proposals/{pid}/public-audits").json()) == 1
+
+    lifecycle = client.post(f"/api/admin/proposals/{pid}/lifecycle-reviews", headers=admin_headers, json={
+        "decision_id": decision_id, "choice": "amend",
+        "rationale": "Revise the rollout sequence because observed coverage is below target and more evidence is needed."
+    })
+    assert lifecycle.status_code == 201
+    assert client.get(f"/api/proposals/{pid}/lifecycle-reviews").json()[0]["choice"] == "amend"
+
+
+def test_phase_c_decision_and_implementation_authorization_guards():
+    citizen = register_user()
+    headers = auth(citizen)
+    proposal = create_proposal(headers)
+    pid = proposal["id"]
+    denied = client.post(f"/api/admin/proposals/{pid}/decisions", headers=headers, json={
+        "outcome": "adopt", "rationale": "This decision should not be accepted from an ordinary citizen.",
+        "responsible_authority": "Municipal Authority",
+        "authority_basis": "Authority basis to be confirmed by the relevant office."
+    })
+    assert denied.status_code == 403
+    make_admin(citizen["user"]["id"])
+    admin_headers = auth(citizen)
+    premature = client.post(f"/api/admin/proposals/{pid}/decisions", headers=admin_headers, json={
+        "outcome": "adopt", "rationale": "The proposal is not yet at the decision readiness stage.",
+        "responsible_authority": "Municipal Authority",
+        "authority_basis": "Authority basis to be confirmed by the relevant office."
+    })
+    assert premature.status_code == 409
