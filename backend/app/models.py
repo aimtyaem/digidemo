@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON, Float, Boolean
+from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON, Float, Boolean, event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -236,3 +236,13 @@ class SecurityAuditLog(Base):
     previous_hash: Mapped[str] = mapped_column(String(64))
     record_hash: Mapped[str] = mapped_column(String(64), unique=True)
     record_json: Mapped[dict] = mapped_column(JSON)
+
+
+# Prevent accidental ORM mutation/deletion of the append-only administrative audit chain.
+@event.listens_for(SecurityAuditLog, "before_update")
+def _reject_audit_update(mapper, connection, target):
+    raise RuntimeError("Security audit records are append-only")
+
+@event.listens_for(SecurityAuditLog, "before_delete")
+def _reject_audit_delete(mapper, connection, target):
+    raise RuntimeError("Security audit records are append-only")
