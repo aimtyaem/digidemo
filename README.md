@@ -9,6 +9,7 @@ This branch adds a civic-participation portal to the existing Digital Democracy 
 - Added PostgreSQL-backed local deployment using Docker Compose; SQLite remains the default for lightweight development/tests.
 - Added a Civic Hub link to the existing `index.html` sidebar. The existing UI is not replaced.
 - Added a GitHub Actions backend test workflow.
+- Added [Civic Decision Workflow — Governance Specification](docs/civic-governance-workflow.md), translating the supplied process diagram into lifecycle gates, routing, audit requirements, acceptance criteria, and phased implementation work. This is a target specification, not a claim that all workflow stages are implemented.
 
 ## Architecture
 
@@ -74,6 +75,10 @@ uvicorn app.main:app --reload
 - Closed/under-review/implemented proposals reject new votes.
 - Passwords are hashed with Argon2; API tokens are short-lived JWT bearer tokens.
 
+## Governance workflow status
+
+The current MVP supports proposal intake, basic account authentication, consultation responses, aggregate results, discussion, and admin status changes. The diagram's additional scope/measurability gates, integrity review and appeals, evidence register, consensus routing, deliberation, minority reports, execution monitoring, and public audit are specified as future work in the governance document. Implement these incrementally with database migrations and tests before presenting them as live features.
+
 ## Production checklist — required before public launch
 
 - Deploy API behind HTTPS and configure exact CORS origins (no wildcard).
@@ -86,6 +91,6 @@ uvicorn app.main:app --reload
 ## Prompt asset metadata
 
 - Prompt ID: `DD-CIVIC-PLATFORM`
-- Version: `1.1`
-- Change: preserve existing design and add the civic portal as a separate, linked surface with a persistent API foundation.
+- Version: `1.2`
+- Change: preserve existing design, add a civic portal, and document the diagram-driven governance lifecycle as a phased implementation target.
 - QC: automated API tests run in GitHub Actions; browser/API integration must be tested against a deployed API before production.
