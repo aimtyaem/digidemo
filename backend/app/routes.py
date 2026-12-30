@@ -3,8 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import select, func
 from .database import get_db
-from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord, Amendment, MinorityReport
-from .schemas import UserCreate, LoginIn, TokenOut, UserOut, ProposalCreate, ProposalOut, VoteCreate, VoteOut, ResultsOut, CommentCreate, CommentOut, ProposalStatusUpdate, WorkflowTransitionIn, WorkflowEventOut, EvidenceCreate, EvidenceOut, DeliberationConfigIn, ConsensusOut, AmendmentCreate, AmendmentReviewIn, AmendmentOut, MinorityReportCreate, MinorityReportOut
+from .models import User, Proposal, Vote, Comment, WorkflowEvent, EvidenceRecord, Amendment, MinorityReport, ConflictAssessment, OutreachCycle, DecisionRecord, ImplementationPlan, ImplementationMilestone, OutcomeMetric, PublicAudit, LifecycleReview
+from .schemas import UserCreate, LoginIn, TokenOut, UserOut, ProposalCreate, ProposalOut, VoteCreate, VoteOut, ResultsOut, CommentCreate, CommentOut, ProposalStatusUpdate, WorkflowTransitionIn, WorkflowEventOut, EvidenceCreate, EvidenceOut, DeliberationConfigIn, ConsensusOut, AmendmentCreate, AmendmentReviewIn, AmendmentOut, MinorityReportCreate, MinorityReportOut, ConflictAssessmentCreate, ConflictResolutionIn, ConflictAssessmentOut, OutreachCycleCreate, OutreachCycleOut, DecisionRecordCreate, DecisionRecordOut, ImplementationPlanCreate, ImplementationPlanOut, MilestoneCreate, MilestoneUpdate, MilestoneOut, OutcomeMetricCreate, OutcomeMetricOut, PublicAuditCreate, PublicAuditOut, LifecycleReviewCreate, LifecycleReviewOut
 from .security import hash_password, verify_password, create_access_token
 from .deps import get_current_user, require_admin
 
@@ -292,3 +292,174 @@ def update_status(proposal_id: int, payload: ProposalStatusUpdate, db: Session =
     db.commit()
     db.refresh(proposal)
     return proposal
+
+
+# Phase C — Conflict classification and mediation
+@router.post("/admin/proposals/{proposal_id}/conflicts", response_model=ConflictAssessmentOut, status_code=201)
+def classify_conflict(proposal_id: int, payload: ConflictAssessmentCreate, db: Session = Depends(get_db),
+                      admin: User = Depends(require_admin)):
+    _proposal_or_404(db, proposal_id)
+    item = ConflictAssessment(proposal_id=proposal_id, assessed_by=admin.id, **payload.model_dump())
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/conflicts", response_model=list[ConflictAssessmentOut])
+def list_conflicts(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(ConflictAssessment).where(ConflictAssessment.proposal_id == proposal_id).order_by(ConflictAssessment.id)).all()
+
+@router.post("/admin/proposals/{proposal_id}/conflicts/{conflict_id}/resolve", response_model=ConflictAssessmentOut)
+def resolve_conflict(proposal_id: int, conflict_id: int, payload: ConflictResolutionIn,
+                     db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    _proposal_or_404(db, proposal_id)
+    item = db.scalar(select(ConflictAssessment).where(ConflictAssessment.id == conflict_id, ConflictAssessment.proposal_id == proposal_id))
+    if not item: raise HTTPException(404, "Conflict assessment not found")
+    if item.status == "resolved": raise HTTPException(409, "Conflict is already resolved")
+    item.status = "resolved"; item.resolution = payload.resolution.strip()
+    item.resolved_by = admin.id; item.resolved_at = datetime.now(timezone.utc)
+    db.commit(); db.refresh(item)
+    return item
+
+# Outreach is deliberately limited to two documented cycles per case.
+@router.post("/admin/proposals/{proposal_id}/outreach-cycles", response_model=OutreachCycleOut, status_code=201)
+def create_outreach_cycle(proposal_id: int, payload: OutreachCycleCreate, db: Session = Depends(get_db),
+                          admin: User = Depends(require_admin)):
+    _proposal_or_404(db, proposal_id)
+    count = db.scalar(select(func.count(OutreachCycle.id)).where(OutreachCycle.proposal_id == proposal_id)) or 0
+    if count >= 2: raise HTTPException(409, "The two-cycle outreach limit has been reached")
+    item = OutreachCycle(proposal_id=proposal_id, cycle_number=count + 1, conducted_by=admin.id, **payload.model_dump())
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/outreach-cycles", response_model=list[OutreachCycleOut])
+def list_outreach_cycles(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(OutreachCycle).where(OutreachCycle.proposal_id == proposal_id).order_by(OutreachCycle.cycle_number)).all()
+
+# A formal decision records the authority and legal/administrative basis.
+@router.post("/admin/proposals/{proposal_id}/decisions", response_model=DecisionRecordOut, status_code=201)
+def create_decision(proposal_id: int, payload: DecisionRecordCreate, db: Session = Depends(get_db),
+                    admin: User = Depends(require_admin)):
+    proposal = _proposal_or_404(db, proposal_id)
+    if proposal.workflow_stage not in {"decision_readiness", "decision_recorded"}:
+        raise HTTPException(409, "Proposal must reach decision_readiness before a formal decision")
+    version = (db.scalar(select(func.max(DecisionRecord.version)).where(DecisionRecord.proposal_id == proposal_id)) or 0) + 1
+    item = DecisionRecord(proposal_id=proposal_id, version=version, decided_by=admin.id, **payload.model_dump())
+    db.add(item)
+    if proposal.workflow_stage == "decision_readiness":
+        old = proposal.workflow_stage; proposal.workflow_stage = "decision_recorded"; proposal.workflow_version += 1
+        db.add(WorkflowEvent(proposal_id=proposal_id, from_stage=old, to_stage="decision_recorded",
+            actor_id=admin.id, reason="Formal decision recorded with responsible authority", version=proposal.workflow_version))
+    db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/decisions", response_model=list[DecisionRecordOut])
+def list_decisions(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(DecisionRecord).where(DecisionRecord.proposal_id == proposal_id).order_by(DecisionRecord.version)).all()
+
+@router.post("/admin/proposals/{proposal_id}/implementation-plans", response_model=ImplementationPlanOut, status_code=201)
+def create_implementation_plan(proposal_id: int, payload: ImplementationPlanCreate, db: Session = Depends(get_db),
+                               admin: User = Depends(require_admin)):
+    proposal = _proposal_or_404(db, proposal_id)
+    decision = db.scalar(select(DecisionRecord).where(DecisionRecord.id == payload.decision_id, DecisionRecord.proposal_id == proposal_id))
+    if not decision: raise HTTPException(404, "Decision record not found for this proposal")
+    if decision.outcome not in {"adopt", "pilot", "budget"}:
+        raise HTTPException(409, "This decision outcome does not authorize an implementation plan")
+    if proposal.workflow_stage != "decision_recorded":
+        raise HTTPException(409, "Proposal must have a recorded decision")
+    values = payload.model_dump(exclude={"decision_id"})
+    item = ImplementationPlan(proposal_id=proposal_id, decision_id=decision.id, created_by=admin.id, **values)
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/implementation-plans", response_model=list[ImplementationPlanOut])
+def list_implementation_plans(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(ImplementationPlan).where(ImplementationPlan.proposal_id == proposal_id).order_by(ImplementationPlan.id)).all()
+
+@router.post("/admin/implementation-plans/{plan_id}/milestones", response_model=MilestoneOut, status_code=201)
+def add_milestone(plan_id: int, payload: MilestoneCreate, db: Session = Depends(get_db),
+                  admin: User = Depends(require_admin)):
+    plan = db.get(ImplementationPlan, plan_id)
+    if not plan: raise HTTPException(404, "Implementation plan not found")
+    item = ImplementationMilestone(plan_id=plan_id, updated_by=admin.id, **payload.model_dump())
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/milestones", response_model=list[MilestoneOut])
+def list_milestones(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    stmt = select(ImplementationMilestone).join(ImplementationPlan).where(ImplementationPlan.proposal_id == proposal_id).order_by(ImplementationMilestone.due_date)
+    return db.scalars(stmt).all()
+
+@router.patch("/admin/milestones/{milestone_id}", response_model=MilestoneOut)
+def update_milestone(milestone_id: int, payload: MilestoneUpdate, db: Session = Depends(get_db),
+                     admin: User = Depends(require_admin)):
+    item = db.get(ImplementationMilestone, milestone_id)
+    if not item: raise HTTPException(404, "Milestone not found")
+    item.status = payload.status; item.completion_note = payload.completion_note.strip() or None
+    item.updated_by = admin.id
+    db.commit(); db.refresh(item)
+    return item
+
+# Outcome observations and audit reports are separately retained for public accountability.
+@router.post("/admin/proposals/{proposal_id}/outcome-metrics", response_model=OutcomeMetricOut, status_code=201)
+def record_outcome_metric(proposal_id: int, payload: OutcomeMetricCreate, db: Session = Depends(get_db),
+                          admin: User = Depends(require_admin)):
+    _proposal_or_404(db, proposal_id)
+    if payload.plan_id is not None:
+        plan = db.scalar(select(ImplementationPlan).where(ImplementationPlan.id == payload.plan_id, ImplementationPlan.proposal_id == proposal_id))
+        if not plan: raise HTTPException(404, "Implementation plan not found for this proposal")
+    item = OutcomeMetric(proposal_id=proposal_id, recorded_by=admin.id, **payload.model_dump())
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/outcome-metrics", response_model=list[OutcomeMetricOut])
+def list_outcome_metrics(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(OutcomeMetric).where(OutcomeMetric.proposal_id == proposal_id).order_by(OutcomeMetric.measured_at)).all()
+
+@router.post("/admin/proposals/{proposal_id}/public-audits", response_model=PublicAuditOut, status_code=201)
+def create_public_audit(proposal_id: int, payload: PublicAuditCreate, db: Session = Depends(get_db),
+                        admin: User = Depends(require_admin)):
+    _proposal_or_404(db, proposal_id)
+    item = PublicAudit(proposal_id=proposal_id, conducted_by=admin.id, **payload.model_dump())
+    db.add(item); db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/public-audits", response_model=list[PublicAuditOut])
+def list_public_audits(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(PublicAudit).where(PublicAudit.proposal_id == proposal_id, PublicAudit.published.is_(True)).order_by(PublicAudit.id)).all()
+
+# Continue/amend/scale/sunset is a documented, administrator-approved lifecycle review.
+@router.post("/admin/proposals/{proposal_id}/lifecycle-reviews", response_model=LifecycleReviewOut, status_code=201)
+def create_lifecycle_review(proposal_id: int, payload: LifecycleReviewCreate, db: Session = Depends(get_db),
+                            admin: User = Depends(require_admin)):
+    proposal = _proposal_or_404(db, proposal_id)
+    decision = db.scalar(select(DecisionRecord).where(DecisionRecord.id == payload.decision_id, DecisionRecord.proposal_id == proposal_id))
+    if not decision: raise HTTPException(404, "Decision record not found for this proposal")
+    item = LifecycleReview(proposal_id=proposal_id, decision_id=decision.id, choice=payload.choice,
+                           rationale=payload.rationale.strip(), reviewed_by=admin.id)
+    db.add(item)
+    if payload.choice == "sunset":
+        old = proposal.workflow_stage
+        if old != "archived":
+            proposal.workflow_stage = "archived"; proposal.workflow_version += 1
+            db.add(WorkflowEvent(proposal_id=proposal_id, from_stage=old, to_stage="archived",
+                actor_id=admin.id, reason="Lifecycle review approved sunset: " + payload.rationale.strip(),
+                version=proposal.workflow_version))
+    elif payload.choice in {"continue", "amend", "scale"} and proposal.workflow_stage == "public_audit":
+        old = proposal.workflow_stage
+        proposal.workflow_stage = "execution_monitoring" if payload.choice in {"continue", "scale"} else "scope_revision"
+        proposal.workflow_version += 1
+        db.add(WorkflowEvent(proposal_id=proposal_id, from_stage=old, to_stage=proposal.workflow_stage,
+            actor_id=admin.id, reason="Lifecycle review: " + payload.choice, version=proposal.workflow_version))
+    db.commit(); db.refresh(item)
+    return item
+
+@router.get("/proposals/{proposal_id}/lifecycle-reviews", response_model=list[LifecycleReviewOut])
+def list_lifecycle_reviews(proposal_id: int, db: Session = Depends(get_db)):
+    _proposal_or_404(db, proposal_id)
+    return db.scalars(select(LifecycleReview).where(LifecycleReview.proposal_id == proposal_id).order_by(LifecycleReview.id)).all()
