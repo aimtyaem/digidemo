@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON, Float
+from sqlalchemy import String, Text, DateTime, ForeignKey, UniqueConstraint, Integer, JSON, Float, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .database import Base
 
@@ -93,6 +93,116 @@ class MinorityReport(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     proposal = relationship("Proposal", back_populates="minority_reports")
     author = relationship("User")
+
+class ConflictAssessment(Base):
+    __tablename__ = "conflict_assessments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    assessed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    conflict_type: Mapped[str] = mapped_column(String(30))
+    severity: Mapped[str] = mapped_column(String(20))
+    summary: Mapped[str] = mapped_column(Text)
+    mediation_required: Mapped[bool] = mapped_column(Boolean, default=True)
+    status: Mapped[str] = mapped_column(String(20), default="open")
+    resolution: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class OutreachCycle(Base):
+    __tablename__ = "outreach_cycles"
+    __table_args__ = (UniqueConstraint("proposal_id", "cycle_number", name="uq_outreach_cycle_number"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    cycle_number: Mapped[int] = mapped_column(Integer)
+    target_group: Mapped[str] = mapped_column(String(180))
+    method: Mapped[str] = mapped_column(String(40))
+    objective: Mapped[str] = mapped_column(Text)
+    findings: Mapped[str] = mapped_column(Text)
+    limitations: Mapped[str] = mapped_column(Text, default="")
+    conducted_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class DecisionRecord(Base):
+    __tablename__ = "decision_records"
+    __table_args__ = (UniqueConstraint("proposal_id", "version", name="uq_decision_version"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    outcome: Mapped[str] = mapped_column(String(30))
+    rationale: Mapped[str] = mapped_column(Text)
+    responsible_authority: Mapped[str] = mapped_column(String(180))
+    authority_basis: Mapped[str] = mapped_column(Text)
+    decided_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    conditions: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class ImplementationPlan(Base):
+    __tablename__ = "implementation_plans"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    decision_id: Mapped[int] = mapped_column(ForeignKey("decision_records.id"), unique=True)
+    owner_name: Mapped[str] = mapped_column(String(180))
+    owner_organization: Mapped[str] = mapped_column(String(180))
+    objective: Mapped[str] = mapped_column(Text)
+    budget_amount: Mapped[float] = mapped_column(Float)
+    budget_currency: Mapped[str] = mapped_column(String(3), default="EGP")
+    funding_source: Mapped[str] = mapped_column(String(180))
+    start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    target_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20), default="planned")
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class ImplementationMilestone(Base):
+    __tablename__ = "implementation_milestones"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    plan_id: Mapped[int] = mapped_column(ForeignKey("implementation_plans.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(180))
+    deliverable: Mapped[str] = mapped_column(Text)
+    due_date: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    completion_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+class OutcomeMetric(Base):
+    __tablename__ = "outcome_metrics"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    plan_id: Mapped[int | None] = mapped_column(ForeignKey("implementation_plans.id"), nullable=True)
+    name: Mapped[str] = mapped_column(String(180))
+    unit: Mapped[str] = mapped_column(String(40))
+    baseline_value: Mapped[float] = mapped_column(Float)
+    target_value: Mapped[float] = mapped_column(Float)
+    current_value: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(300))
+    measured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recorded_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class PublicAudit(Base):
+    __tablename__ = "public_audits"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    auditor_name: Mapped[str] = mapped_column(String(180))
+    scope: Mapped[str] = mapped_column(Text)
+    findings: Mapped[str] = mapped_column(Text)
+    recommendations: Mapped[str] = mapped_column(Text)
+    evidence_summary: Mapped[str] = mapped_column(Text)
+    conducted_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    published: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class LifecycleReview(Base):
+    __tablename__ = "lifecycle_reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    proposal_id: Mapped[int] = mapped_column(ForeignKey("proposals.id", ondelete="CASCADE"), index=True)
+    decision_id: Mapped[int] = mapped_column(ForeignKey("decision_records.id"))
+    choice: Mapped[str] = mapped_column(String(20))
+    rationale: Mapped[str] = mapped_column(Text)
+    reviewed_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 class Vote(Base):
     __tablename__ = "votes"
